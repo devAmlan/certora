@@ -1,4 +1,4 @@
-import type { CertificateStatus, IssuedCertificate } from "@/lib/certificate-types";
+import type { ApprovalStatus, CertificateStatus, IssuedCertificate } from "@/lib/certificate-types";
 import { CERTIFICATE_TEMPLATES } from "@/lib/certificate-templates";
 
 const RECIPIENTS = [
@@ -26,14 +26,22 @@ const RECIPIENTS = [
 
 const ISSUE_DATE = new Date(2026, 10, 28);
 
-// later recipients have progressed less far through the funnel
+function approvalFor(index: number): ApprovalStatus {
+	if (index % 9 === 8) return "rejected";
+	if (index % 5 === 4) return "pending";
+	return "approved";
+}
+
+// later recipients have progressed less far through the funnel; unapproved ones never reach it
 function statusFor(index: number): CertificateStatus {
+	const approvalStatus = approvalFor(index);
+	const isApproved = approvalStatus === "approved";
 	return {
-		isIssued: true,
-		isEmailed: index % 7 !== 6,
-		isViewed: index % 3 !== 2,
-		isShared: index % 4 === 0,
-		isAddedToProfile: index % 6 === 0,
+		approvalStatus,
+		isEmailed: isApproved && index % 7 !== 6,
+		isViewed: isApproved && index % 3 !== 2,
+		isShared: isApproved && index % 4 === 0,
+		isAddedToProfile: isApproved && index % 6 === 0,
 	};
 }
 

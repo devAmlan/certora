@@ -1,5 +1,7 @@
+export type ApprovalStatus = "pending" | "approved" | "rejected";
+
 export type CertificateStatus = {
-	isIssued: boolean;
+	approvalStatus: ApprovalStatus;
 	isEmailed: boolean;
 	isViewed: boolean;
 	isShared: boolean;

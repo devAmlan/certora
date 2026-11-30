@@ -23,10 +23,19 @@ export const CERTIFICATE_FILTERS: FilterGroup<IssuedCertificate>[] = [
 				kind: "choice",
 				label: "Status",
 				choices: [
-					{ label: "Draft", matches: (c) => !c.status.isIssued && !isScheduled(c) },
+					{ label: "Draft", matches: (c) => c.status.approvalStatus !== "approved" && !isScheduled(c) },
 					{ label: "Scheduled", matches: isScheduled },
-					{ label: "Issued", matches: (c) => c.status.isIssued && !isExpired(c) },
+					{ label: "Issued", matches: (c) => c.status.approvalStatus === "approved" && !isExpired(c) },
 					{ label: "Expired", matches: isExpired },
+				],
+			},
+			{
+				kind: "choice",
+				label: "Approval",
+				choices: [
+					{ label: "Pending", matches: (c) => c.status.approvalStatus === "pending" },
+					{ label: "Approved", matches: (c) => c.status.approvalStatus === "approved" },
+					{ label: "Rejected", matches: (c) => c.status.approvalStatus === "rejected" },
 				],
 			},
 			{

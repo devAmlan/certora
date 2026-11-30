@@ -43,7 +43,7 @@ export function CertificateDetail({ certificate }: { certificate: IssuedCertific
 					<Button variant="outline" size="sm" aria-label="Resend Email">
 						<MailIcon /> <span className="hidden xl:inline">Resend Email</span>
 					</Button>
-					<Button variant="outline" size="sm" aria-label="Issue" disabled={certificate.status.isIssued}>
+					<Button variant="outline" size="sm" aria-label="Issue" disabled={certificate.status.approvalStatus === "approved"}>
 						<SendIcon /> <span className="hidden xl:inline">Issue</span>
 					</Button>
 				</div>
@@ -53,7 +53,7 @@ export function CertificateDetail({ certificate }: { certificate: IssuedCertific
 					aria-label="Certificate preview"
 					className="flex flex-col gap-6 bg-muted/30 p-6 md:min-h-0 md:flex-1 md:overflow-auto"
 				>
-					{certificate.status.isIssued && (
+					{certificate.status.approvalStatus === "approved" && (
 						<p
 							role="status"
 							className="flex items-center gap-2 self-start rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-sm"
