@@ -25,3 +25,8 @@ dist-ssr
 
 # TanStack Router plugin temp files
 .tanstack/
+
+# Env files (keep the example)
+.env
+.env.*
+!.env.example

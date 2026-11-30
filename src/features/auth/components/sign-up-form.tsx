@@ -1,25 +1,45 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { LoadingButton } from "@/components/shared/loading-button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/shared/password-input";
+import { useSignUp } from "@/features/auth/api/auth-mutations";
 import { type SignUpValues, signUpSchema } from "@/features/auth/schemas";
+import { isApiError, isServerUnreachable } from "@/lib/api-client";
 
 export function SignUpForm() {
 	const navigate = useNavigate();
+	const signUp = useSignUp();
 	const {
 		register,
 		handleSubmit,
+		setError,
 		formState: { errors, isSubmitting },
 	} = useForm<SignUpValues>({
 		resolver: zodResolver(signUpSchema),
 		defaultValues: { name: "", email: "", password: "" },
 	});
 
-	// ponytail: no auth backend yet; replace with the sign-up mutation once the API exists
-	const onSubmit = handleSubmit(() => navigate({ to: "/dashboard" }));
+	const onSubmit = handleSubmit(async (values) => {
+		try {
+			await signUp.mutateAsync(values);
+		} catch (error) {
+			if (isApiError(error, 409)) {
+				setError("email", { message: "An account with this email already exists" });
+			} else if (isApiError(error, 400)) {
+				setError("root", { message: error.message });
+			} else if (isServerUnreachable(error) && error instanceof Error) {
+				toast.error(error.message);
+			} else {
+				toast.error("Couldn't create your account. Please try again.");
+			}
+			return;
+		}
+		await navigate({ to: "/dashboard" });
+	});
 
 	return (
 		<form onSubmit={onSubmit} noValidate>
@@ -66,9 +86,16 @@ export function SignUpForm() {
 						<FieldDescription id="sign-up-password-hint">At least 8 characters.</FieldDescription>
 					)}
 				</Field>
-				<Button type="submit" size="lg" className="h-11 w-full" disabled={isSubmitting}>
+				<FieldError errors={[errors.root]} />
+				<LoadingButton
+					type="submit"
+					size="lg"
+					className="h-11 w-full"
+					isLoading={isSubmitting}
+					loadingText="Creating account…"
+				>
 					Create account
-				</Button>
+				</LoadingButton>
 			</FieldGroup>
 		</form>
 	);

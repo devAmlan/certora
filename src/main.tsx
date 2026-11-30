@@ -4,10 +4,20 @@ import { MotionConfig } from "motion/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Toaster } from "@/components/ui/sonner";
+import { isApiError } from "@/lib/api-client";
 import "./index.css";
 import { routeTree } from "./routeTree.gen";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+	defaultOptions: {
+		queries: {
+			staleTime: 30 * 1000,
+			// client errors (4xx) won't succeed on retry
+			retry: (failureCount, error) =>
+				!(isApiError(error) && error.status < 500) && failureCount < 2,
+		},
+	},
+});
 const router = createRouter({ routeTree, context: { queryClient } });
 
 declare module "@tanstack/react-router" {

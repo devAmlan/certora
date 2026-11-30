@@ -5,24 +5,28 @@ import { EmailForm } from "@/features/account/components/email-form";
 import { LoginMethods } from "@/features/account/components/login-methods";
 import { PersonalInfoForm } from "@/features/account/components/personal-info-form";
 import { SettingsSection } from "@/components/shared/settings-section";
-import { CURRENT_USER } from "@/features/account/current-user";
+import { LOGIN_METHODS } from "@/features/account/current-user";
+import { useSession } from "@/hooks/use-session";
 
 export function AccountSettings() {
+	const { user } = useSession();
+	const [firstName = "", ...rest] = user.name.trim().split(/\s+/);
+	const lastName = rest.join(" ");
 	return (
 		<div className="min-h-0 flex-1 overflow-y-auto">
 			<div className="mx-auto w-full max-w-3xl px-6 py-6 md:py-10">
 				<SettingsSection title="Personal Information">
 					<PersonalInfoForm
-						defaultValues={{ firstName: CURRENT_USER.firstName, lastName: CURRENT_USER.lastName }}
+						defaultValues={{ firstName, lastName }}
 					/>
 				</SettingsSection>
 				<SettingsSection title="Email">
-					<EmailForm email={CURRENT_USER.email} hasPassword={CURRENT_USER.hasPassword} />
+					<EmailForm email={user.email} hasPassword={LOGIN_METHODS.hasPassword} />
 				</SettingsSection>
 				<SettingsSection title="Login Methods">
 					<LoginMethods
-						hasPassword={CURRENT_USER.hasPassword}
-						connectedProviders={CURRENT_USER.connectedProviders}
+						hasPassword={LOGIN_METHODS.hasPassword}
+						connectedProviders={LOGIN_METHODS.connectedProviders}
 					/>
 				</SettingsSection>
 				<SettingsSection title="Multi-Factor Authentication">

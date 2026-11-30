@@ -1,10 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { type ReactElement, useState } from "react";
+import { type ComponentType, type ReactElement, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ManualRecipientsPreview } from "@/components/shared/manual-recipients-preview";
+import { SpreadsheetUploadPreview } from "@/components/shared/spreadsheet-upload-preview";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -12,9 +14,14 @@ import { cn } from "@/lib/utils";
 
 type Method = "manual" | "spreadsheet";
 
-const METHODS: { value: Method; label: string; badge?: string }[] = [
-	{ value: "manual", label: "Add recipients manually", badge: "Ideal for quick start" },
-	{ value: "spreadsheet", label: "Upload via spreadsheet" },
+const METHODS: { value: Method; label: string; badge?: string; Preview: ComponentType<{ className?: string }> }[] = [
+	{
+		value: "manual",
+		label: "Add recipients manually",
+		badge: "Ideal for quick start",
+		Preview: ManualRecipientsPreview,
+	},
+	{ value: "spreadsheet", label: "Upload via spreadsheet", Preview: SpreadsheetUploadPreview },
 ];
 
 export function IssueCertificatesDialog({
@@ -57,8 +64,7 @@ export function IssueCertificatesDialog({
 									method === m.value ? "border-primary" : "hover:border-primary/40",
 								)}
 							>
-								{/* illustration placeholder: images come later */}
-								<div className="aspect-[16/9] w-full bg-muted/40" />
+								<m.Preview className="aspect-[16/9] w-full overflow-hidden" />
 								{m.badge && (
 									<Badge className="absolute top-3 left-0 rounded-l-none rounded-r-md">{m.badge}</Badge>
 								)}

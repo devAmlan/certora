@@ -2,6 +2,7 @@ import {
 	Building2Icon,
 	CheckIcon,
 	ChevronsUpDownIcon,
+	LoaderCircleIcon,
 	LogOutIcon,
 	PlusIcon,
 	SettingsIcon,
@@ -10,6 +11,7 @@ import {
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import { SignOutDialog } from "@/components/shared/sign-out-dialog";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -24,9 +26,11 @@ import {
 	SidebarMenuItem,
 	useSidebar,
 } from "@/components/ui/sidebar";
+import { useActivateWorkspace } from "@/hooks/use-activate-workspace";
 import { cn } from "@/lib/utils";
 
 type Team = {
+	id: string;
 	name: string;
 	logo: ReactNode;
 	plan: string;
@@ -34,14 +38,23 @@ type Team = {
 
 type TeamSwitcherProps = {
 	teams: Team[];
+	activeTeamId: string;
 };
 
-// ponytail: organization settings, invite and log-out have no routes or handlers yet
-export function TeamSwitcher({ teams }: TeamSwitcherProps) {
+// ponytail: add workspace, organization settings and invite have no routes or handlers yet
+export function TeamSwitcher({ teams, activeTeamId }: TeamSwitcherProps) {
 	const { isMobile } = useSidebar();
-	const [activeTeam, setActiveTeam] = useState(teams[0]);
+	const [isSignOutOpen, setIsSignOutOpen] = useState(false);
+	const activateWorkspace = useActivateWorkspace();
+	const activeTeam = teams.find((team) => team.id === activeTeamId) ?? teams[0];
 	if (!activeTeam) {
 		return null;
+	}
+
+	function handleSelectTeam(teamId: string) {
+		if (teamId !== activeTeam?.id && !activateWorkspace.isPending) {
+			activateWorkspace.mutate(teamId);
+		}
 	}
 	return (
 		<SidebarMenu>
@@ -62,7 +75,11 @@ export function TeamSwitcher({ teams }: TeamSwitcherProps) {
 							<span className="truncate font-medium">{activeTeam.name}</span>
 							<span className="truncate text-xs">{activeTeam.plan}</span>
 						</div>
-						<ChevronsUpDownIcon className="ml-auto" />
+						{activateWorkspace.isPending ? (
+							<LoaderCircleIcon className="ml-auto animate-spin" aria-label="Switching workspace" />
+						) : (
+							<ChevronsUpDownIcon className="ml-auto" />
+						)}
 					</DropdownMenuTrigger>
 					<DropdownMenuContent
 						className="w-64"
@@ -72,11 +89,12 @@ export function TeamSwitcher({ teams }: TeamSwitcherProps) {
 					>
 						<DropdownMenuGroup>
 							{teams.map((team) => {
-								const isActive = team.name === activeTeam.name;
+								const isActive = team.id === activeTeam.id;
 								return (
 									<DropdownMenuItem
-										key={team.name}
-										onClick={() => setActiveTeam(team)}
+										key={team.id}
+										disabled={activateWorkspace.isPending}
+										onClick={() => handleSelectTeam(team.id)}
 										className={cn("gap-2 p-2", isActive && "bg-accent text-primary")}
 									>
 										<div className="flex size-6 items-center justify-center rounded-md border">
@@ -111,11 +129,12 @@ export function TeamSwitcher({ teams }: TeamSwitcherProps) {
 							</DropdownMenuItem>
 						</DropdownMenuGroup>
 						<DropdownMenuSeparator />
-						<DropdownMenuItem className="gap-2 p-2">
+						<DropdownMenuItem className="gap-2 p-2" onClick={() => setIsSignOutOpen(true)}>
 							<LogOutIcon /> Log Out
 						</DropdownMenuItem>
 					</DropdownMenuContent>
 				</DropdownMenu>
+				<SignOutDialog open={isSignOutOpen} onOpenChange={setIsSignOutOpen} />
 			</SidebarMenuItem>
 		</SidebarMenu>
 	);

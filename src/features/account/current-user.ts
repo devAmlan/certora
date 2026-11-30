@@ -1,10 +1,7 @@
 export type LoginProvider = "google";
 
-// ponytail: static signed-in user until GET /auth/me exists
-export const CURRENT_USER = {
-	firstName: "Amlan",
-	lastName: "Sahoo",
-	email: "amlan@example.com",
+// ponytail: no API for login methods yet; name and email come from the session
+export const LOGIN_METHODS = {
 	hasPassword: true,
 	connectedProviders: [] as LoginProvider[],
 };

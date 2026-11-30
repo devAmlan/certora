@@ -6,7 +6,7 @@ import { DEFAULT_BRAND_COLOR } from "@/features/workspace-settings/brand-colors"
 import { BrandColorField } from "@/features/workspace-settings/components/brand-color-field";
 import { BrandingPreview } from "@/features/workspace-settings/components/branding-preview";
 import { LogoField } from "@/features/workspace-settings/components/logo-field";
-import { CURRENT_WORKSPACE } from "@/lib/current-workspace";
+import { useSession } from "@/hooks/use-session";
 import type { ImageFile } from "@/lib/read-image-file";
 
 type Branding = { logo: ImageFile | null; color: string };
@@ -15,6 +15,7 @@ type Branding = { logo: ImageFile | null; color: string };
 const SAVED_BRANDING: Branding = { logo: null, color: DEFAULT_BRAND_COLOR };
 
 export function BrandingSettings() {
+	const { activeWorkspace } = useSession();
 	const [saved, setSaved] = useState<Branding>(SAVED_BRANDING);
 	const [draft, setDraft] = useState<Branding>(SAVED_BRANDING);
 	// remounting the colour field resets its typed text on discard
@@ -61,7 +62,7 @@ export function BrandingSettings() {
 					</div>
 				</div>
 				<div className="lg:sticky lg:top-10 lg:self-start lg:pt-8">
-					<BrandingPreview issuerName={CURRENT_WORKSPACE.name} logo={draft.logo} color={draft.color} />
+					<BrandingPreview issuerName={activeWorkspace.name} logo={draft.logo} color={draft.color} />
 				</div>
 			</div>
 		</div>

@@ -1,11 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { AuthLayout } from "@/features/auth/components/auth-layout";
 import { SignInForm } from "@/features/auth/components/sign-in-form";
+import { redirectIfSignedIn } from "@/lib/route-guards";
 
-export const Route = createFileRoute("/sign-in")({ component: SignInPage });
+const searchSchema = z.object({ redirect: z.string().optional() });
+
+export const Route = createFileRoute("/sign-in")({
+	validateSearch: searchSchema,
+	beforeLoad: ({ context }) => redirectIfSignedIn(context.queryClient),
+	component: SignInPage,
+});
 
 function SignInPage() {
+	const { redirect } = Route.useSearch();
 	return (
 		<AuthLayout
 			title="Log in to your account"
@@ -15,7 +24,7 @@ function SignInPage() {
 				</Button>
 			}
 		>
-			<SignInForm />
+			<SignInForm redirectTo={redirect} />
 		</AuthLayout>
 	);
 }

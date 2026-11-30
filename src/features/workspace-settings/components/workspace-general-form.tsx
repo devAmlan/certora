@@ -4,7 +4,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useUpdateWorkspace } from "@/features/workspace-settings/api/workspace-mutations";
 import { type WorkspaceNameValues, workspaceNameSchema } from "@/features/workspace-settings/schemas";
+import { isApiError } from "@/lib/api-client";
 
 const REQUIRED_MARK = (
 	<span aria-hidden className="text-destructive">
@@ -12,9 +14,10 @@ const REQUIRED_MARK = (
 	</span>
 );
 
-type WorkspaceGeneralFormProps = { id: string; name: string };
+type WorkspaceGeneralFormProps = { id: string; name: string; canEdit: boolean };
 
-export function WorkspaceGeneralForm({ id, name }: WorkspaceGeneralFormProps) {
+export function WorkspaceGeneralForm({ id, name, canEdit }: WorkspaceGeneralFormProps) {
+	const updateWorkspace = useUpdateWorkspace();
 	const {
 		register,
 		handleSubmit,
@@ -22,10 +25,16 @@ export function WorkspaceGeneralForm({ id, name }: WorkspaceGeneralFormProps) {
 		formState: { errors, isDirty, isSubmitting },
 	} = useForm<WorkspaceNameValues>({ resolver: zodResolver(workspaceNameSchema), defaultValues: { name } });
 
-	// ponytail: no API yet; replace with PATCH /workspace and refresh the workspace switcher
-	const onSubmit = handleSubmit((values) => {
-		reset(values);
-		toast.success("Workspace name saved");
+	const onSubmit = handleSubmit(async (values) => {
+		try {
+			const workspace = await updateWorkspace.mutateAsync(values);
+			reset({ name: workspace.name });
+			toast.success("Workspace name saved");
+		} catch (error) {
+			toast.error(
+				isApiError(error) ? error.message : "Couldn't save the workspace name. Please try again.",
+			);
+		}
 	});
 
 	return (
@@ -51,18 +60,21 @@ export function WorkspaceGeneralForm({ id, name }: WorkspaceGeneralFormProps) {
 						Workspace Name {REQUIRED_MARK}
 					</FieldLabel>
 					<FieldDescription id="workspace-name-hint">
-						This is the internal name of your workspace in Certora.
+						{canEdit
+							? "This is the internal name of your workspace in Certora."
+							: "Only workspace owners and admins can change the name."}
 					</FieldDescription>
 					<Input
 						id="workspace-name"
 						required
+						readOnly={!canEdit}
 						aria-invalid={!!errors.name}
 						aria-describedby="workspace-name-hint"
 						{...register("name")}
 					/>
 					<FieldError errors={[errors.name]} />
 				</Field>
-				<Button type="submit" className="w-fit" disabled={!isDirty || isSubmitting}>
+				<Button type="submit" className="w-fit" disabled={!canEdit || !isDirty || isSubmitting}>
 					Save
 				</Button>
 			</FieldGroup>

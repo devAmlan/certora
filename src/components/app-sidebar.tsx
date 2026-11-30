@@ -1,22 +1,22 @@
 import {
 	AwardIcon,
 	ChartLineIcon,
-	CircleArrowUpIcon,
 	ClipboardListIcon,
 	HomeIcon,
 	ImageIcon,
 	MailIcon,
 	PlugIcon,
-	RocketIcon,
 	SendIcon,
 	UsersIcon,
 	WorkflowIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { type NavGroup, NavMain } from "@/components/nav-main";
+import { GettingStartedCard } from "@/components/getting-started-card";
 import { TeamSwitcher } from "@/components/team-switcher";
-import { Button } from "@/components/ui/button";
-import { CURRENT_WORKSPACE } from "@/lib/current-workspace";
+import { UsageMeter } from "@/components/usage-meter";
+import { useSession } from "@/hooks/use-session";
+import { formatPlan } from "@/lib/session";
 import {
 	Sidebar,
 	SidebarContent,
@@ -24,8 +24,6 @@ import {
 	SidebarHeader,
 	SidebarRail,
 } from "@/components/ui/sidebar";
-
-const teams = [{ name: CURRENT_WORKSPACE.name, logo: <AwardIcon />, plan: CURRENT_WORKSPACE.plan }];
 
 const groups: NavGroup[] = [
 	{
@@ -63,31 +61,24 @@ const groups: NavGroup[] = [
 ];
 
 export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
+	const { workspaces, activeWorkspace } = useSession();
+	const teams = workspaces.map((workspace) => ({
+		id: workspace.id,
+		name: workspace.name,
+		logo: <AwardIcon />,
+		plan: formatPlan(workspace.plan),
+	}));
 	return (
 		<Sidebar collapsible="icon" {...props}>
 			<SidebarHeader>
-				<TeamSwitcher teams={teams} />
+				<TeamSwitcher teams={teams} activeTeamId={activeWorkspace.id} />
 			</SidebarHeader>
 			<SidebarContent>
 				<NavMain groups={groups} />
 			</SidebarContent>
 			<SidebarFooter className="group-data-[collapsible=icon]:hidden">
-				<div className="flex items-center justify-between rounded-lg border p-3 text-sm">
-					<span className="flex items-center gap-2">
-						<RocketIcon className="size-4" /> Getting Started
-					</span>
-					<span>33%</span>
-				</div>
-				<div className="flex flex-col gap-2 rounded-lg bg-muted p-3 text-sm">
-					<div className="flex justify-between">
-						<span>Certificate Usage</span>
-						<span>0 / 250</span>
-					</div>
-					<div className="h-2 rounded-full bg-border" />
-					<Button>
-						<CircleArrowUpIcon /> Upgrade
-					</Button>
-				</div>
+				<GettingStartedCard workspaceId={activeWorkspace.id} />
+				<UsageMeter workspaceId={activeWorkspace.id} />
 			</SidebarFooter>
 			<SidebarRail />
 		</Sidebar>
