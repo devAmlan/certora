@@ -21,6 +21,8 @@ export type NavItem = {
 	match?: string[];
 	icon: ReactNode;
 	badge?: string;
+	/** shown but not clickable, e.g. a section that isn't available yet */
+	isDisabled?: boolean;
 	children?: { title: string; to?: LinkProps["to"]; match?: string[] }[];
 };
 
@@ -68,7 +70,8 @@ export function NavMain({ groups }: { groups: NavGroup[] }) {
 									<SidebarMenuButton
 										tooltip={item.title}
 										isActive={[item.to, ...(item.match ?? [])].some((p) => !!p && pathname.startsWith(p))}
-										render={item.to ? <Link to={item.to} /> : <a href="#" />}
+										disabled={item.isDisabled}
+										render={item.isDisabled ? undefined : item.to ? <Link to={item.to} /> : <a href="#" />}
 									>
 										{item.icon}
 										<span>{item.title}</span>

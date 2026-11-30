@@ -1,8 +1,13 @@
 import { EyeIcon, GemIcon, ImageIcon, InfoIcon, LockIcon, Redo2Icon, Undo2Icon } from "lucide-react";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import type { Orientation } from "@/features/design-editor/components/editor-sidebar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { CanvasElement } from "@/features/design-editor/components/canvas-element";
+import { PreviewDialog } from "@/features/design-editor/components/preview-dialog";
+import type { EditorAction, EditorState, PageSize } from "@/features/design-editor/editor-store";
+import type { Orientation } from "@/lib/design-gallery";
 
 export type PaperSize = "a4" | "letter";
 
@@ -14,13 +19,20 @@ export function EditorCanvas({
 	onPaperChange,
 	zoom,
 	onZoomChange,
+	page,
+	state,
+	dispatch,
 }: {
 	orientation: Orientation;
 	paper: PaperSize;
 	onPaperChange: (p: PaperSize) => void;
 	zoom: number;
 	onZoomChange: (z: number) => void;
+	page: PageSize;
+	state: EditorState;
+	dispatch: (action: EditorAction) => void;
 }) {
+	const pageRef = useRef<HTMLDivElement>(null);
 	const ratio = orientation === "landscape" ? RATIOS[paper] : 1 / RATIOS[paper];
 	// 100% zoom = fit the canvas width (landscape) or the same height (portrait)
 	const width = `${orientation === "landscape" ? zoom : zoom / RATIOS[paper] ** 2}%`;
@@ -56,14 +68,54 @@ export function EditorCanvas({
 					<ToggleGroupItem value="a4">A4</ToggleGroupItem>
 					<ToggleGroupItem value="letter">US Letter</ToggleGroupItem>
 				</ToggleGroup>
-				<InfoIcon className="size-4 text-muted-foreground" />
-				<Button variant="outline" className="ml-auto">
-					<EyeIcon /> Preview
-				</Button>
+				<Tooltip>
+					<TooltipTrigger
+						aria-label="Background image size"
+						className="rounded-full text-muted-foreground outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+					>
+						<InfoIcon className="size-4" />
+					</TooltipTrigger>
+					<TooltipContent side="right">
+						Background image size:
+						<br />
+						Minimum - {page.width} x {page.height} pixels
+					</TooltipContent>
+				</Tooltip>
+				<PreviewDialog
+					elements={state.elements}
+					customAttributes={state.customAttributes}
+					page={page}
+					trigger={
+						<Button variant="outline" className="ml-auto">
+							<EyeIcon /> Preview
+						</Button>
+					}
+				/>
 			</div>
-			<div className="min-h-0 flex-1 overflow-auto bg-muted/30 p-6">
+			<div className="min-h-0 flex-1 overflow-auto bg-muted/30 p-6 pt-20 pb-20">
 				{/* dynamic size: depends on paper, orientation and zoom */}
-				<div className="mx-auto border bg-background shadow-sm" style={{ width, aspectRatio: ratio }} />
+				<div
+					ref={pageRef}
+					aria-label="Design page"
+					role="region"
+					onPointerDown={(e) => {
+						if (e.target === e.currentTarget) dispatch({ type: "select", id: null });
+					}}
+					className="@container relative mx-auto border bg-background shadow-sm"
+					style={{ width, aspectRatio: ratio }}
+				>
+					{state.elements.map((element) => (
+						<CanvasElement
+							key={element.id}
+							element={element}
+							pageWidth={page.width}
+							pageRef={pageRef}
+							isSelected={state.selectedId === element.id}
+							isEditing={state.editingId === element.id}
+							dispatch={dispatch}
+						/>
+					))}
+				</div>
 			</div>
 			<div className="flex shrink-0 items-center justify-end gap-3 px-6 py-3">
 				<div className="w-48">

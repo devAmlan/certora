@@ -1,5 +1,5 @@
-import { MoreVerticalIcon, PencilIcon, Trash2Icon } from "lucide-react";
-import { useState } from "react";
+import { MoreVerticalIcon, Trash2Icon } from "lucide-react";
+import { type ReactNode, useState } from "react";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -10,8 +10,17 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-/** Rename/Delete overflow menu for list items. `noun` is lowercase, e.g. "design". */
-export function ItemMenu({ noun, name, onDelete }: { noun: string; name: string; onDelete: () => void }) {
+type ItemMenuProps = {
+	/** lowercase, e.g. "design" */
+	noun: string;
+	name: string;
+	onDelete: () => void;
+	/** menu items above Delete */
+	children: ReactNode;
+};
+
+/** overflow menu for list items: the given actions, then Delete */
+export function ItemMenu({ noun, name, onDelete, children }: ItemMenuProps) {
 	const [confirmOpen, setConfirmOpen] = useState(false);
 
 	return (
@@ -21,9 +30,7 @@ export function ItemMenu({ noun, name, onDelete }: { noun: string; name: string;
 					<MoreVerticalIcon />
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end">
-					<DropdownMenuItem>
-						<PencilIcon /> Rename
-					</DropdownMenuItem>
+					{children}
 					<DropdownMenuSeparator />
 					<DropdownMenuItem variant="destructive" onClick={() => setConfirmOpen(true)}>
 						<Trash2Icon /> Delete

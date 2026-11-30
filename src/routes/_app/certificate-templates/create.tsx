@@ -1,0 +1,29 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeftIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { SidebarTrigger } from "@/components/ui/sidebar";
+import { TemplateFormTabs } from "@/features/certificate-templates/components/template-form-tabs";
+import { TemplateIntroDialog } from "@/features/certificate-templates/components/template-intro-dialog";
+
+export const Route = createFileRoute("/_app/certificate-templates/create")({
+	component: CreateTemplatePage,
+});
+
+function CreateTemplatePage() {
+	return (
+		<>
+			<header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+				<SidebarTrigger />
+				<Separator orientation="vertical" className="h-4" />
+				<Button variant="ghost" size="sm" render={<Link to="/dashboard" />}>
+					<ArrowLeftIcon /> Back
+				</Button>
+				<Separator orientation="vertical" className="h-4" />
+				<span className="font-medium">New Certificate Template</span>
+			</header>
+			<TemplateFormTabs />
+			<TemplateIntroDialog />
+		</>
+	);
+}

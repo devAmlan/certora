@@ -21,15 +21,15 @@ function celebrate() {
 	confetti({ particleCount: 120, spread: 80, startVelocity: 45, origin: { x: 0.5, y: 1 } });
 }
 
-// ponytail: no credential templates exist yet; replace with real data once the API exists
-const hasCredentialTemplates = false;
+// ponytail: no certificate templates exist yet; replace with real data once the API exists
+const hasCertificateTemplates = false;
 
 function CreateDesignPage() {
 	const [nextStepOpen, setNextStepOpen] = useState(false);
 
 	function handleCreate() {
 		celebrate();
-		if (!hasCredentialTemplates) setNextStepOpen(true);
+		if (!hasCertificateTemplates) setNextStepOpen(true);
 	}
 
 	return (

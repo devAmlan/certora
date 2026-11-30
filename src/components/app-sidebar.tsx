@@ -6,14 +6,17 @@ import {
 	HomeIcon,
 	ImageIcon,
 	MailIcon,
+	PlugIcon,
 	RocketIcon,
+	SendIcon,
 	UsersIcon,
-	WaypointsIcon,
+	WorkflowIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { type NavGroup, NavMain } from "@/components/nav-main";
 import { TeamSwitcher } from "@/components/team-switcher";
 import { Button } from "@/components/ui/button";
+import { CURRENT_WORKSPACE } from "@/lib/current-workspace";
 import {
 	Sidebar,
 	SidebarContent,
@@ -22,7 +25,7 @@ import {
 	SidebarRail,
 } from "@/components/ui/sidebar";
 
-const teams = [{ name: "amlan's work", logo: <AwardIcon />, plan: "Free" }];
+const teams = [{ name: CURRENT_WORKSPACE.name, logo: <AwardIcon />, plan: CURRENT_WORKSPACE.plan }];
 
 const groups: NavGroup[] = [
 	{
@@ -30,15 +33,14 @@ const groups: NavGroup[] = [
 		items: [
 			{ title: "Dashboard", to: "/dashboard", icon: <HomeIcon /> },
 			{
-				title: "Credentials",
+				title: "Certificates",
 				icon: <AwardIcon />,
 				children: [
-					{ title: "Credential Templates", to: "/credential-templates" },
-					{ title: "All Credentials", match: ["/credentials"] },
+					{ title: "Certificate Templates", to: "/certificate-templates" },
+					{ title: "All Certificates", to: "/certificates" },
 				],
 			},
-			{ title: "Recipients", icon: <UsersIcon />, badge: "New" },
-			{ title: "Pathways", icon: <WaypointsIcon /> },
+			{ title: "Recipients", to: "/recipients", icon: <UsersIcon />, badge: "New" },
 			{ title: "Analytics", to: "/analytics", icon: <ChartLineIcon /> },
 		],
 	},
@@ -48,6 +50,14 @@ const groups: NavGroup[] = [
 			{ title: "Design Templates", to: "/designs", icon: <ImageIcon /> },
 			{ title: "Email Templates", icon: <MailIcon /> },
 			{ title: "Forms", icon: <ClipboardListIcon /> },
+		],
+	},
+	{
+		label: "Workflows",
+		items: [
+			{ title: "Integrations", icon: <PlugIcon /> },
+			{ title: "Automations", icon: <WorkflowIcon /> },
+			{ title: "Emails", icon: <SendIcon />, badge: "New" },
 		],
 	},
 ];
@@ -70,7 +80,7 @@ export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
 				</div>
 				<div className="flex flex-col gap-2 rounded-lg bg-muted p-3 text-sm">
 					<div className="flex justify-between">
-						<span>Credential Usage</span>
+						<span>Certificate Usage</span>
 						<span>0 / 250</span>
 					</div>
 					<div className="h-2 rounded-full bg-border" />

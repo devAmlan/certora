@@ -1,0 +1,100 @@
+import { ArrowDownIcon, ArrowUpIcon, EyeIcon, FileBadgeIcon, ImageIcon, LockIcon, Trash2Icon } from "lucide-react";
+import { CertificateLightbox } from "@/components/shared/certificate-lightbox";
+import { CertificatePreview } from "@/components/shared/certificate-preview";
+import { ConfirmPopover } from "@/components/shared/confirm-popover";
+import { Button } from "@/components/ui/button";
+import { PLACEHOLDER_CERTIFICATE_FIELDS } from "@/lib/certificate-fields";
+import type { Design } from "@/lib/designs";
+
+type AttachedDesignCardProps = {
+	design: Design;
+	canMoveUp: boolean;
+	canMoveDown: boolean;
+	onMoveUp: () => void;
+	onMoveDown: () => void;
+	onRemove: () => void;
+};
+
+export function AttachedDesignCard({
+	design,
+	canMoveUp,
+	canMoveDown,
+	onMoveUp,
+	onMoveDown,
+	onRemove,
+}: AttachedDesignCardProps) {
+	return (
+		<div className="flex overflow-hidden rounded-xl border">
+			{/* thumbnail placeholder: preview images come later */}
+			<div className="flex w-32 shrink-0 items-center justify-center bg-muted/40 sm:w-48">
+				<ImageIcon className="size-10 text-muted-foreground/40" strokeWidth={1} />
+			</div>
+			<div className="flex min-w-0 flex-1 flex-col gap-1 p-4">
+				<span className="truncate font-medium">{design.name}</span>
+				<span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+					<FileBadgeIcon className="size-4" /> {design.kind}
+				</span>
+				<div className="mt-auto flex flex-wrap items-center gap-1 pt-3">
+					<CertificateLightbox
+						title={`Preview of ${design.name}`}
+						trigger={
+							<Button
+								type="button"
+								variant="ghost"
+								size="sm"
+								className="-ml-2 text-primary hover:text-primary"
+							>
+								<EyeIcon /> Preview
+							</Button>
+						}
+					>
+						<CertificatePreview fields={PLACEHOLDER_CERTIFICATE_FIELDS} className="max-w-none" />
+					</CertificateLightbox>
+					<div className="ml-auto flex items-center">
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-sm"
+							aria-label={`Move ${design.name} up`}
+							disabled={!canMoveUp}
+							onClick={onMoveUp}
+						>
+							<ArrowUpIcon />
+						</Button>
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon-sm"
+							aria-label={`Move ${design.name} down`}
+							disabled={!canMoveDown}
+							onClick={onMoveDown}
+						>
+							<ArrowDownIcon />
+						</Button>
+						{/* ponytail: locking has no spec yet */}
+						<Button type="button" variant="ghost" size="icon-sm" aria-label={`Lock ${design.name}`}>
+							<LockIcon />
+						</Button>
+						<ConfirmPopover
+							title="Remove this design?"
+							description={`“${design.name}” will be detached from this certificate template. The design itself is kept.`}
+							confirmLabel="Remove"
+							tone="destructive"
+							onConfirm={onRemove}
+							trigger={
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon-sm"
+									aria-label={`Remove ${design.name}`}
+								>
+									<Trash2Icon />
+								</Button>
+							}
+						/>
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+}
