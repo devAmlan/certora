@@ -2,18 +2,18 @@ import { Link } from "@tanstack/react-router";
 import {
 	BracesIcon,
 	Building2Icon,
-	CodeIcon,
+	// CodeIcon,
 	CreditCardIcon,
 	DownloadIcon,
-	FileClockIcon,
-	LandmarkIcon,
-	MailIcon,
+	// FileClockIcon,
+	// LandmarkIcon,
+	// MailIcon,
 	SettingsIcon,
-	ShieldCheckIcon,
-	TypeIcon,
+	// TypeIcon,
 	UserIcon,
 	UsersIcon,
 	ChevronLeftIcon,
+	Paintbrush
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { type NavGroup, NavMain } from "@/components/nav-main";
@@ -39,24 +39,22 @@ const groups: NavGroup[] = [
 		label: "Workspace",
 		items: [
 			{ title: "General", to: "/settings/workspace/general", icon: <SettingsIcon /> },
-			{
-				title: "Issuer",
-				icon: <LandmarkIcon />,
-				children: [
-					{ title: "General" },
-					{ title: "Branding", to: "/settings/workspace/issuer/branding" },
-					{ title: "Custom Domain" },
-					{ title: "Issuer's Portal" },
-					{ title: "Printing" },
-				],
-			},
-			{ title: "Email Settings", icon: <MailIcon /> },
+			{ title: "Branding", to: "/settings/workspace/issuer/branding", icon: <Paintbrush/> },
+			// {
+			// 	title: "Issuer",
+			// 	icon: <LandmarkIcon />,
+			// 	children: [
+			// 		{ title: "General" },
+			// 		{ title: "Branding", to: "/settings/workspace/issuer/branding" },
+			// 		{ title: "Custom Domain" },
+			// 		{ title: "Issuer's Portal" },
+			// 		{ title: "Printing" },
+			// 	],
+			// },
+			// { title: "Email Settings", icon: <MailIcon /> 
 			{ title: "Attributes", icon: <BracesIcon /> },
-			{ title: "Custom Fonts", icon: <TypeIcon /> },
-			{ title: "Team Members", to: "/settings/workspace/team", icon: <UsersIcon /> },
-			{ title: "Roles", icon: <ShieldCheckIcon /> },
-			{ title: "Activity Logs", icon: <FileClockIcon /> },
-			{ title: "Developers", icon: <CodeIcon /> },
+			// { title: "Custom Fonts", icon: <TypeIcon /> },
+			{ title: "Team Members", to: "/settings/workspace/team", icon: <UsersIcon /> }
 		],
 	},
 	{
