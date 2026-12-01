@@ -1,12 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "lucide-react";
+import { RouteError } from "@/components/shared/route-error";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { templateOptionsQueryOptions } from "@/features/certificate-templates/api/template-queries";
 import { TemplateFormTabs } from "@/features/certificate-templates/components/template-form-tabs";
 import { TemplateIntroDialog } from "@/features/certificate-templates/components/template-intro-dialog";
 
 export const Route = createFileRoute("/_app/certificate-templates/create")({
+	loader: ({ context: { queryClient } }) => queryClient.ensureQueryData(templateOptionsQueryOptions),
+	errorComponent: RouteError,
 	component: CreateTemplatePage,
 });
 

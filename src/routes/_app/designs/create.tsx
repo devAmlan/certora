@@ -18,22 +18,30 @@ import {
 	toDesignDocument,
 } from "@/features/design-editor/design-document";
 import { useCreateDesign } from "@/features/designs/api/design-mutations";
+import { designListQueryOptions } from "@/features/designs/api/design-queries";
+import { DEFAULT_NAME_SEARCH_PARAMS, nextDefaultDesignName } from "@/features/designs/default-name";
 import { useSession } from "@/hooks/use-session";
 import { isApiError } from "@/lib/api-client";
+import { getActiveWorkspace, sessionQueryOptions } from "@/lib/session";
 
 export const Route = createFileRoute("/_app/designs/create")({
 	/** `galleryTemplateId`: start from that gallery template; otherwise from a blank page */
 	validateSearch: z.object({ galleryTemplateId: z.string().optional().catch(undefined) }),
 	loaderDeps: ({ search }) => ({ galleryTemplateId: search.galleryTemplateId }),
 	loader: async ({ context: { queryClient }, deps }) => {
-		if (!deps.galleryTemplateId) return;
-		// prefetch only: a missing template shows an inline message instead of the route error screen
-		await queryClient.prefetchQuery(galleryTemplateQueryOptions(deps.galleryTemplateId));
+		const session = await queryClient.ensureQueryData(sessionQueryOptions);
+		const workspace = session ? getActiveWorkspace(session) : undefined;
+		// prefetch only: failures show inline (or fall back to "Design #1") instead of the route error screen
+		await Promise.all([
+			workspace &&
+				queryClient.prefetchQuery(designListQueryOptions(workspace.id, DEFAULT_NAME_SEARCH_PARAMS)),
+			deps.galleryTemplateId &&
+				queryClient.prefetchQuery(galleryTemplateQueryOptions(deps.galleryTemplateId)),
+		]);
 	},
 	component: CreateDesignPage,
 });
 
-const DEFAULT_NAME = "My design #1";
 const UPLOADS_NOT_KEPT =
 	"Images you uploaded are only kept in this browser session until image uploads are supported.";
 
@@ -44,13 +52,22 @@ function celebrate() {
 
 function CreateDesignPage() {
 	const { galleryTemplateId } = Route.useSearch();
+	const { activeWorkspace } = useSession();
+	const defaultName = useQuery({
+		...designListQueryOptions(activeWorkspace.id, DEFAULT_NAME_SEARCH_PARAMS),
+		select: (list) => nextDefaultDesignName(list.data.map((design) => design.name)),
+	});
 	const template = useQuery({
 		...galleryTemplateQueryOptions(galleryTemplateId ?? ""),
 		enabled: galleryTemplateId !== undefined,
 	});
 
+	// the name is only a suggestion, so a failed lookup still lets the user start
+	if (defaultName.isPending) return <CreateDesignPending />;
+	const initialName = defaultName.data ?? nextDefaultDesignName([]);
+
 	if (!galleryTemplateId) {
-		return <NewDesign key="blank" initialDocument={BLANK_EDITOR_DOCUMENT} initialName={DEFAULT_NAME} />;
+		return <NewDesign key="blank" initialDocument={BLANK_EDITOR_DOCUMENT} initialName={initialName} />;
 	}
 	if (template.isPending) return <CreateDesignPending />;
 	if (template.isError) {
@@ -65,7 +82,7 @@ function CreateDesignPage() {
 		<NewDesign
 			key={template.data.id}
 			initialDocument={fromDesignDocument(template.data.document)}
-			initialName={template.data.name}
+			initialName={initialName}
 		/>
 	);
 }

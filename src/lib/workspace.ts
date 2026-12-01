@@ -1,6 +1,7 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import { apiFetch } from "@/lib/api-client";
+import { sessionQueryOptions, type Workspace, workspaceSchema } from "@/lib/session";
 
 const workspaceUsageSchema = z.object({
 	certificates: z.object({
@@ -37,5 +38,29 @@ export function workspaceOnboardingQueryOptions(workspaceId: string) {
 	return queryOptions({
 		queryKey: workspaceKeys.onboarding(workspaceId),
 		queryFn: () => apiFetch("/v1/workspace/onboarding", { schema: onboardingSchema }),
+	});
+}
+
+/** Body of `PATCH /workspace`; omitted fields are left unchanged. */
+export type WorkspaceUpdate = Partial<Pick<Workspace, "name" | "supportEmail">>;
+
+/** Updates the active workspace and patches it into the cached session (switcher, settings). */
+export function useUpdateWorkspace() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (values: WorkspaceUpdate) =>
+			apiFetch("/v1/workspace", { method: "PATCH", body: values, schema: workspaceSchema }),
+		onSuccess: (workspace) => {
+			queryClient.setQueryData(sessionQueryOptions.queryKey, (session) =>
+				session
+					? {
+							...session,
+							workspaces: session.workspaces.map((item) =>
+								item.id === workspace.id ? workspace : item,
+							),
+						}
+					: session,
+			);
+		},
 	});
 }

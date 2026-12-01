@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { createdRangeSchema } from "@/lib/created-range";
 import { PAGE_SIZES } from "@/lib/pagination";
 import { designDocumentSchema, designPageSchema } from "@/shared/design-document";
 
@@ -59,17 +60,6 @@ export const DESIGN_SORT_LABELS: Record<DesignSort, string> = {
 	name: "Name A–Z",
 	"-name": "Name Z–A",
 };
-
-/** "Creation Date" filter choices, each covering the last `days` days including today. */
-export const CREATED_RANGES = {
-	today: { label: "Today", days: 1 },
-	"7d": { label: "Last 7 days", days: 7 },
-	"30d": { label: "Last 30 days", days: 30 },
-	"12m": { label: "Last 12 months", days: 365 },
-} as const;
-
-export type CreatedRange = keyof typeof CREATED_RANGES;
-const createdRangeSchema = z.enum(["today", "7d", "30d", "12m"]);
 
 /**
  * `/designs` URL search params. Every field is optional (defaults are applied in

@@ -2,8 +2,12 @@ import type { ActiveFilter, FilterGroup, RemoteFilterOption } from "@/lib/filter
 import { filterId, filterLabel } from "@/lib/filters";
 import { isPageSize, type PageSize } from "@/lib/pagination";
 import {
+	CREATED_FILTER_OPTION,
 	CREATED_RANGES,
-	type CreatedRange,
+	createdRangeParams,
+	widestRange,
+} from "@/lib/created-range";
+import {
 	DESIGN_KIND_LABELS,
 	DESIGN_KINDS,
 	type DesignKind,
@@ -14,7 +18,6 @@ import {
 
 const DEFAULT_PAGE_SIZE: PageSize = 100;
 const DEFAULT_SORT: DesignSort = "-createdAt";
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const YES = "Yes";
 const NO = "No";
@@ -24,11 +27,7 @@ const TYPE_OPTION: RemoteFilterOption = {
 	label: "Type",
 	values: DESIGN_KINDS.map((kind) => DESIGN_KIND_LABELS[kind]),
 };
-const CREATED_OPTION: RemoteFilterOption = {
-	kind: "remote",
-	label: "Creation Date",
-	values: Object.values(CREATED_RANGES).map((range) => range.label),
-};
+const CREATED_OPTION = CREATED_FILTER_OPTION;
 const USED_OPTION: RemoteFilterOption = {
 	kind: "remote",
 	label: "Used in Certificate Templates",
@@ -67,11 +66,6 @@ export function resolveDesignListSearch(search: DesignListSearch): ResolvedDesig
 	};
 }
 
-/** `YYYY-MM-DD` (UTC) for `daysAgo` days before `today`; the API reads dates as UTC days. */
-function utcDateDaysAgo(today: Date, daysAgo: number): string {
-	return new Date(today.getTime() - daysAgo * DAY_MS).toISOString().slice(0, 10);
-}
-
 export function toDesignListParams(search: ResolvedDesignListSearch, today: Date): DesignListParams {
 	return {
 		limit: search.pageSize,
@@ -80,13 +74,7 @@ export function toDesignListParams(search: ResolvedDesignListSearch, today: Date
 		search: search.search,
 		kind: search.kind,
 		kindNot: search.kindNot,
-		// "in the last N days" starts N-1 days ago; "not in the last N days" ends N days ago
-		createdAtFrom: search.created
-			? utcDateDaysAgo(today, CREATED_RANGES[search.created].days - 1)
-			: undefined,
-		createdAtTo: search.createdNot
-			? utcDateDaysAgo(today, CREATED_RANGES[search.createdNot].days)
-			: undefined,
+		...createdRangeParams(search, today),
 		usedInTemplate: search.usedInTemplate,
 	};
 }
@@ -128,14 +116,6 @@ export function designFiltersFromSearch(search: DesignListSearch): ActiveFilter<
 		filters.push(activeFilter(USED_OPTION, "is", [search.usedInTemplate ? YES : NO]));
 	}
 	return filters;
-}
-
-/** Creation-date ranges, widest first. */
-const RANGES_WIDEST_FIRST = ["12m", "30d", "7d", "today"] as const satisfies readonly CreatedRange[];
-
-/** The widest selected range: "in any of" and "in none of" nested ranges both reduce to it. */
-function widestRange(labels: readonly string[]): CreatedRange | undefined {
-	return RANGES_WIDEST_FIRST.find((range) => labels.includes(CREATED_RANGES[range].label));
 }
 
 type FilterSearch = Pick<

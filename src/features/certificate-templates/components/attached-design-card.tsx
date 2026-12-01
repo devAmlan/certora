@@ -1,13 +1,15 @@
 import { ArrowDownIcon, ArrowUpIcon, EyeIcon, FileBadgeIcon, ImageIcon, LockIcon, Trash2Icon } from "lucide-react";
 import { CertificateLightbox } from "@/components/shared/certificate-lightbox";
-import { CertificatePreview } from "@/components/shared/certificate-preview";
 import { ConfirmPopover } from "@/components/shared/confirm-popover";
 import { Button } from "@/components/ui/button";
-import { PLACEHOLDER_CERTIFICATE_FIELDS } from "@/lib/certificate-fields";
-import type { Design } from "@/lib/designs";
+import { DesignPreview } from "@/features/designs";
+import { useSession } from "@/hooks/use-session";
+
+/** what the card shows; `kind` is a display label when known */
+export type AttachedDesignInfo = { id: string; name: string; kind?: string };
 
 type AttachedDesignCardProps = {
-	design: Design;
+	design: AttachedDesignInfo;
 	canMoveUp: boolean;
 	canMoveDown: boolean;
 	onMoveUp: () => void;
@@ -23,6 +25,8 @@ export function AttachedDesignCard({
 	onMoveDown,
 	onRemove,
 }: AttachedDesignCardProps) {
+	const { activeWorkspace } = useSession();
+
 	return (
 		<div className="flex overflow-hidden rounded-xl border">
 			{/* thumbnail placeholder: preview images come later */}
@@ -31,9 +35,11 @@ export function AttachedDesignCard({
 			</div>
 			<div className="flex min-w-0 flex-1 flex-col gap-1 p-4">
 				<span className="truncate font-medium">{design.name}</span>
-				<span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-					<FileBadgeIcon className="size-4" /> {design.kind}
-				</span>
+				{design.kind && (
+					<span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+						<FileBadgeIcon className="size-4" /> {design.kind}
+					</span>
+				)}
 				<div className="mt-auto flex flex-wrap items-center gap-1 pt-3">
 					<CertificateLightbox
 						title={`Preview of ${design.name}`}
@@ -48,7 +54,7 @@ export function AttachedDesignCard({
 							</Button>
 						}
 					>
-						<CertificatePreview fields={PLACEHOLDER_CERTIFICATE_FIELDS} className="max-w-none" />
+						<DesignPreview workspaceId={activeWorkspace.id} designId={design.id} />
 					</CertificateLightbox>
 					<div className="ml-auto flex items-center">
 						<Button

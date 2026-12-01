@@ -4,9 +4,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useUpdateWorkspace } from "@/features/workspace-settings/api/workspace-mutations";
 import { type WorkspaceNameValues, workspaceNameSchema } from "@/features/workspace-settings/schemas";
 import { isApiError } from "@/lib/api-client";
+import { useUpdateWorkspace } from "@/lib/workspace";
 
 const REQUIRED_MARK = (
 	<span aria-hidden className="text-destructive">

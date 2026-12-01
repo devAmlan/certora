@@ -1,23 +1,44 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "lucide-react";
+import { RouteError } from "@/components/shared/route-error";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import {
+	templateDetailQueryOptions,
+	templateOptionsQueryOptions,
+} from "@/features/certificate-templates/api/template-queries";
 import { TemplateFormTabs } from "@/features/certificate-templates/components/template-form-tabs";
-import { findCertificateTemplate } from "@/lib/certificate-templates";
+import { useSession } from "@/hooks/use-session";
+import { isApiError } from "@/lib/api-client";
+import { getActiveWorkspace, sessionQueryOptions } from "@/lib/session";
 
 export const Route = createFileRoute("/_app/certificate-templates/$templateId/edit")({
-	loader: ({ params }) => {
-		const template = findCertificateTemplate(params.templateId);
-		if (!template) throw notFound();
-		return template;
+	loader: async ({ context: { queryClient }, params }) => {
+		const session = await queryClient.ensureQueryData(sessionQueryOptions);
+		const workspace = session ? getActiveWorkspace(session) : undefined;
+		if (!workspace) throw notFound();
+		try {
+			await Promise.all([
+				queryClient.ensureQueryData(templateDetailQueryOptions(workspace.id, params.templateId)),
+				queryClient.ensureQueryData(templateOptionsQueryOptions),
+			]);
+		} catch (error) {
+			// 404: missing, deleted or in another workspace; 400: not a UUID
+			if (isApiError(error, 404) || isApiError(error, 400)) throw notFound();
+			throw error;
+		}
 	},
 	component: EditTemplatePage,
+	errorComponent: RouteError,
 	notFoundComponent: TemplateNotFound,
 });
 
 function EditTemplatePage() {
-	const template = Route.useLoaderData();
+	const { templateId } = Route.useParams();
+	const { activeWorkspace } = useSession();
+	const { data: template } = useSuspenseQuery(templateDetailQueryOptions(activeWorkspace.id, templateId));
 
 	return (
 		<>

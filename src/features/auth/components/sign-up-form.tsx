@@ -38,7 +38,7 @@ export function SignUpForm() {
 			}
 			return;
 		}
-		await navigate({ to: "/dashboard" });
+		await navigate({ to: "/onboarding" });
 	});
 
 	return (

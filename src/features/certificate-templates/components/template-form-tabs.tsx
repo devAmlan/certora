@@ -1,10 +1,10 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TemplateForm } from "@/features/certificate-templates/components/template-form";
-import type { CertificateTemplateSummary } from "@/lib/certificate-templates";
+import type { CertificateTemplate } from "@/features/certificate-templates/schemas";
 
 type TemplateFormTabsProps = {
 	/** edit mode; omit to create a new template */
-	template?: CertificateTemplateSummary;
+	template?: CertificateTemplate;
 };
 
 export function TemplateFormTabs({ template }: TemplateFormTabsProps) {
