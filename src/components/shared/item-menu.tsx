@@ -15,12 +15,14 @@ type ItemMenuProps = {
 	noun: string;
 	name: string;
 	onDelete: () => void;
+	/** false hides Delete, e.g. when the caller's role can't delete (default true) */
+	canDelete?: boolean;
 	/** menu items above Delete */
 	children: ReactNode;
 };
 
 /** overflow menu for list items: the given actions, then Delete */
-export function ItemMenu({ noun, name, onDelete, children }: ItemMenuProps) {
+export function ItemMenu({ noun, name, onDelete, canDelete = true, children }: ItemMenuProps) {
 	const [confirmOpen, setConfirmOpen] = useState(false);
 
 	return (
@@ -31,10 +33,14 @@ export function ItemMenu({ noun, name, onDelete, children }: ItemMenuProps) {
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="end">
 					{children}
-					<DropdownMenuSeparator />
-					<DropdownMenuItem variant="destructive" onClick={() => setConfirmOpen(true)}>
-						<Trash2Icon /> Delete
-					</DropdownMenuItem>
+					{canDelete && (
+						<>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem variant="destructive" onClick={() => setConfirmOpen(true)}>
+								<Trash2Icon /> Delete
+							</DropdownMenuItem>
+						</>
+					)}
 				</DropdownMenuContent>
 			</DropdownMenu>
 			<ConfirmDeleteDialog

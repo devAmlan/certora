@@ -16,6 +16,13 @@ export type ChoiceFilterOption<T> = {
 	choices: readonly { label: string; matches: (item: T) => boolean }[];
 };
 
+/** pick from a fixed list of labels that the server filters on; nothing is matched client-side */
+export type RemoteFilterOption = {
+	kind: "remote";
+	label: string;
+	values: readonly string[];
+};
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function isWithinPastDays(date: Date, days: number): boolean {
@@ -37,7 +44,7 @@ export function pastDateFilter<T>(label: string, getDate: (item: T) => Date): Ch
 	};
 }
 
-export type FilterableOption<T> = ValueFilterOption<T> | ChoiceFilterOption<T>;
+export type FilterableOption<T> = ValueFilterOption<T> | ChoiceFilterOption<T> | RemoteFilterOption;
 
 export type FilterGroup<T> = { label?: string; options: readonly FilterableOption<T>[] };
 
@@ -84,6 +91,8 @@ export function filterValues<T>(option: FilterableOption<T>, items: readonly T[]
 			return [...new Set(items.flatMap((item) => option.getValues(item)))];
 		case "choice":
 			return option.choices.map((c) => c.label);
+		case "remote":
+			return [...option.values];
 		default: {
 			const unreachable: never = option;
 			return unreachable;
@@ -97,6 +106,9 @@ function hasSelectedValue<T>(item: T, option: FilterableOption<T>, values: reado
 			return option.getValues(item).some((v) => values.includes(v));
 		case "choice":
 			return option.choices.some((c) => values.includes(c.label) && c.matches(item));
+		case "remote":
+			// already applied by the server
+			return true;
 		default: {
 			const unreachable: never = option;
 			return unreachable;
@@ -107,7 +119,9 @@ function hasSelectedValue<T>(item: T, option: FilterableOption<T>, values: reado
 export function matchesFilters<T>(item: T, filters: readonly ActiveFilter<T>[]): boolean {
 	return filters.every(
 		(f) =>
-			f.values.length === 0 || hasSelectedValue(item, f.option, f.values) === (f.operator === "is"),
+			f.values.length === 0 ||
+			f.option.kind === "remote" ||
+			hasSelectedValue(item, f.option, f.values) === (f.operator === "is"),
 	);
 }
 
@@ -126,6 +140,8 @@ function liftOption<Inner, Outer>(
 					matches: (item: Outer) => getInner(item).some(c.matches),
 				})),
 			};
+		case "remote":
+			return option;
 		default: {
 			const unreachable: never = option;
 			return unreachable;

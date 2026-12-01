@@ -25,6 +25,7 @@ import { Route as AppCertificatesIndexRouteImport } from './routes/_app/certific
 import { Route as AppCertificatesCertificateIdRouteImport } from './routes/_app/certificates/$certificateId'
 import { Route as AppCertificatesIssuanceRouteImport } from './routes/_app/certificates/issuance'
 import { Route as AppDesignsIndexRouteImport } from './routes/_app/designs/index'
+import { Route as AppDesignsDesignIdRouteImport } from './routes/_app/designs/$designId'
 import { Route as AppDesignsCreateRouteImport } from './routes/_app/designs/create'
 import { Route as SettingsWorkspaceGeneralRouteImport } from './routes/settings/workspace/general'
 import { Route as AppCertificateTemplatesTemplateIdEditRouteImport } from './routes/_app/certificate-templates/$templateId/edit'
@@ -112,6 +113,11 @@ const AppDesignsIndexRoute = AppDesignsIndexRouteImport.update({
   path: '/designs/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDesignsDesignIdRoute = AppDesignsDesignIdRouteImport.update({
+  id: '/designs/$designId',
+  path: '/designs/$designId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDesignsCreateRoute = AppDesignsCreateRouteImport.update({
   id: '/designs/create',
   path: '/designs/create',
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/certificate-templates/create': typeof AppCertificateTemplatesCreateRoute
   '/certificates/$certificateId': typeof AppCertificatesCertificateIdRoute
   '/certificates/issuance': typeof AppCertificatesIssuanceRoute
+  '/designs/$designId': typeof AppDesignsDesignIdRoute
   '/designs/create': typeof AppDesignsCreateRoute
   '/settings/workspace/general': typeof SettingsWorkspaceGeneralRoute
   '/certificate-templates/': typeof AppCertificateTemplatesIndexRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/certificate-templates/create': typeof AppCertificateTemplatesCreateRoute
   '/certificates/$certificateId': typeof AppCertificatesCertificateIdRoute
   '/certificates/issuance': typeof AppCertificatesIssuanceRoute
+  '/designs/$designId': typeof AppDesignsDesignIdRoute
   '/designs/create': typeof AppDesignsCreateRoute
   '/settings/workspace/general': typeof SettingsWorkspaceGeneralRoute
   '/certificate-templates': typeof AppCertificateTemplatesIndexRoute
@@ -192,6 +200,7 @@ export interface FileRoutesById {
   '/_app/certificate-templates/create': typeof AppCertificateTemplatesCreateRoute
   '/_app/certificates/$certificateId': typeof AppCertificatesCertificateIdRoute
   '/_app/certificates/issuance': typeof AppCertificatesIssuanceRoute
+  '/_app/designs/$designId': typeof AppDesignsDesignIdRoute
   '/_app/designs/create': typeof AppDesignsCreateRoute
   '/settings/workspace/general': typeof SettingsWorkspaceGeneralRoute
   '/_app/certificate-templates/': typeof AppCertificateTemplatesIndexRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
     | '/certificate-templates/create'
     | '/certificates/$certificateId'
     | '/certificates/issuance'
+    | '/designs/$designId'
     | '/designs/create'
     | '/settings/workspace/general'
     | '/certificate-templates/'
@@ -235,6 +245,7 @@ export interface FileRouteTypes {
     | '/certificate-templates/create'
     | '/certificates/$certificateId'
     | '/certificates/issuance'
+    | '/designs/$designId'
     | '/designs/create'
     | '/settings/workspace/general'
     | '/certificate-templates'
@@ -257,6 +268,7 @@ export interface FileRouteTypes {
     | '/_app/certificate-templates/create'
     | '/_app/certificates/$certificateId'
     | '/_app/certificates/issuance'
+    | '/_app/designs/$designId'
     | '/_app/designs/create'
     | '/settings/workspace/general'
     | '/_app/certificate-templates/'
@@ -388,6 +400,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDesignsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/designs/$designId': {
+      id: '/_app/designs/$designId'
+      path: '/designs/$designId'
+      fullPath: '/designs/$designId'
+      preLoaderRoute: typeof AppDesignsDesignIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/designs/create': {
       id: '/_app/designs/create'
       path: '/designs/create'
@@ -426,6 +445,7 @@ interface AppRouteChildren {
   AppCertificateTemplatesCreateRoute: typeof AppCertificateTemplatesCreateRoute
   AppCertificatesCertificateIdRoute: typeof AppCertificatesCertificateIdRoute
   AppCertificatesIssuanceRoute: typeof AppCertificatesIssuanceRoute
+  AppDesignsDesignIdRoute: typeof AppDesignsDesignIdRoute
   AppDesignsCreateRoute: typeof AppDesignsCreateRoute
   AppCertificateTemplatesIndexRoute: typeof AppCertificateTemplatesIndexRoute
   AppCertificatesIndexRoute: typeof AppCertificatesIndexRoute
@@ -440,6 +460,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCertificateTemplatesCreateRoute: AppCertificateTemplatesCreateRoute,
   AppCertificatesCertificateIdRoute: AppCertificatesCertificateIdRoute,
   AppCertificatesIssuanceRoute: AppCertificatesIssuanceRoute,
+  AppDesignsDesignIdRoute: AppDesignsDesignIdRoute,
   AppDesignsCreateRoute: AppDesignsCreateRoute,
   AppCertificateTemplatesIndexRoute: AppCertificateTemplatesIndexRoute,
   AppCertificatesIndexRoute: AppCertificatesIndexRoute,

@@ -7,7 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { CanvasElement } from "@/features/design-editor/components/canvas-element";
 import { PreviewDialog } from "@/features/design-editor/components/preview-dialog";
 import type { EditorAction, EditorState, PageSize } from "@/features/design-editor/editor-store";
-import type { Orientation } from "@/lib/design-gallery";
+import type { Orientation } from "@/shared/design-document";
 
 export type PaperSize = "a4" | "letter";
 

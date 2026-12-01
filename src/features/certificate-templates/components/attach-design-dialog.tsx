@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyIllustration } from "@/components/shared/empty-illustration";
-import { ChooseDesignDialog } from "@/features/certificate-templates/components/choose-design-dialog";
+import { ChooseDesignDialog } from "@/features/design-editor";
 import { DESIGN_KINDS, DESIGNS, type DesignKind } from "@/lib/designs";
 import { cn } from "@/lib/utils";
 

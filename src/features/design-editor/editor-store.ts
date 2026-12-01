@@ -87,7 +87,9 @@ export type EditorAction =
 	| { type: "duplicate"; id: string }
 	| { type: "reorder"; id: string; direction: "forward" | "backward" }
 	| { type: "setOrder"; ids: readonly string[] }
-	| { type: "toggleLock"; id: string };
+	| { type: "toggleLock"; id: string }
+	/** swap in another design's content (e.g. a gallery template); uploads stay available */
+	| { type: "replaceDocument"; elements: readonly EditorElement[]; customAttributes: readonly Attribute[] };
 
 
 export const LINE_HEIGHT = 1.25;
@@ -283,6 +285,14 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
 				...state,
 				elements: state.elements.map((e) => (e.id === action.id ? { ...e, isLocked: !e.isLocked } : e)),
 				editingId: state.editingId === action.id ? null : state.editingId,
+			};
+		case "replaceDocument":
+			return {
+				...state,
+				elements: [...action.elements],
+				customAttributes: [...action.customAttributes],
+				selectedId: null,
+				editingId: null,
 			};
 		default: {
 			const unreachable: never = action;
