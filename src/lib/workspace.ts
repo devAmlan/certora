@@ -18,12 +18,30 @@ const onboardingSchema = z.object({
 	steps: z.array(z.object({ id: z.string(), label: z.string(), isDone: z.boolean() })),
 });
 
+const dashboardStatsSchema = z.object({
+	from: z.iso.date(),
+	to: z.iso.date(),
+	issued: z.number(),
+	downloaded: z.number(),
+	months: z.array(z.object({ periodStart: z.iso.date(), issued: z.number(), downloaded: z.number() })),
+});
+export type DashboardStats = z.infer<typeof dashboardStatsSchema>;
+
 /** Keys include the workspace id so switching workspace never shows the previous one's data. */
 export const workspaceKeys = {
 	all: ["workspace"] as const,
 	usage: (workspaceId: string) => [...workspaceKeys.all, "usage", workspaceId] as const,
 	onboarding: (workspaceId: string) => [...workspaceKeys.all, "onboarding", workspaceId] as const,
+	dashboard: (workspaceId: string) => [...workspaceKeys.all, "dashboard", workspaceId] as const,
 };
+
+/** Issued and downloaded certificates over the last 12 months (dashboard). */
+export function dashboardStatsQueryOptions(workspaceId: string) {
+	return queryOptions({
+		queryKey: workspaceKeys.dashboard(workspaceId),
+		queryFn: () => apiFetch("/v1/dashboard/stats", { schema: dashboardStatsSchema }),
+	});
+}
 
 /** Certificate usage of the active workspace (sidebar meter). */
 export function workspaceUsageQueryOptions(workspaceId: string) {

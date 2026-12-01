@@ -21,7 +21,8 @@ export const Route = createFileRoute("/onboarding")({
 		const session = await queryClient.ensureQueryData(sessionQueryOptions);
 		const workspace = session ? getActiveWorkspace(session) : undefined;
 		// only owners and admins can change workspace details
-		if (!workspace || workspace.role === "member") {
+		// onboarding sets up the workspace, so only owners and admins see it
+		if (!workspace || (workspace.role !== "owner" && workspace.role !== "admin")) {
 			throw redirect({ to: "/dashboard" });
 		}
 		return { workspaceId: workspace.id };

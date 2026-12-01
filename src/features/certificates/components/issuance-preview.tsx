@@ -19,6 +19,7 @@ import {
 } from "@/features/certificates/api/issuance-queries";
 import type { Issuance, IssuanceRow } from "@/features/certificates/schemas";
 import { isApiError } from "@/lib/api-client";
+import { useSession } from "@/hooks/use-session";
 import { workspaceKeys } from "@/lib/workspace";
 
 /** Today as `YYYY-MM-DD` (UTC), matching how the API reads dates. */
@@ -56,6 +57,9 @@ function IssueForm({ issuance, workspaceId }: IssuancePreviewProps) {
 	const rows = validRows.data?.data ?? [];
 	const selected = rows.find((r) => r.id === rowId) ?? rows[0];
 	const skipped = issuance.rowCount - issuance.validRowCount;
+	// only owners issue directly; everyone else's certificates wait for an owner's approval
+	const needsApproval = useSession().activeWorkspace.role !== "owner";
+	const noun = issuance.validRowCount === 1 ? "certificate" : "certificates";
 	const expirationError = expirationDate !== "" && expirationDate <= issueDate;
 
 	function handleIssue() {
@@ -125,10 +129,11 @@ function IssueForm({ issuance, workspaceId }: IssuancePreviewProps) {
 			</Card>
 			<Card className="h-fit gap-5 p-5">
 				<div className="flex flex-col gap-1">
-					<h2 className="text-lg font-semibold">Issue certificates</h2>
+					<h2 className="text-lg font-semibold">{needsApproval ? "Send for approval" : "Issue certificates"}</h2>
 					<p className="text-sm text-muted-foreground">
-						{issuance.validRowCount} {issuance.validRowCount === 1 ? "certificate" : "certificates"} will be issued
+						{issuance.validRowCount} {noun} will be {needsApproval ? "sent to the workspace owner for approval" : "issued"}
 						{skipped > 0 && `; ${skipped} recipient(s) with issues will be skipped`}.
+						{needsApproval && " They're issued once the owner approves them."}
 					</p>
 				</div>
 				<div className="flex flex-col gap-2">
@@ -146,8 +151,14 @@ function IssueForm({ issuance, workspaceId }: IssuancePreviewProps) {
 						{isApiError(m.issue.error) ? m.issue.error.message : "Couldn't issue the certificates. Please try again."}
 					</p>
 				)}
-				<LoadingButton isLoading={m.issue.isPending} loadingText="Issuing…" disabled={expirationError} onClick={handleIssue}>
-					Issue {issuance.validRowCount} {issuance.validRowCount === 1 ? "certificate" : "certificates"}
+				<LoadingButton
+					isLoading={m.issue.isPending}
+					loadingText={needsApproval ? "Sending…" : "Issuing…"}
+					disabled={expirationError}
+					onClick={handleIssue}
+				>
+					{needsApproval ? "Send" : "Issue"} {issuance.validRowCount} {noun}
+					{needsApproval && " for approval"}
 				</LoadingButton>
 			</Card>
 		</div>
@@ -188,8 +199,15 @@ function JobProgress({ issuance, workspaceId }: IssuancePreviewProps) {
 					<div className="flex flex-col items-center gap-3 text-center">
 						<CircleCheckIcon className="size-12 text-emerald-500" />
 						<h2 className="text-xl font-semibold">
-							{processed} {processed === 1 ? "certificate" : "certificates"} issued
+							{processed} {processed === 1 ? "certificate" : "certificates"}{" "}
+							{issuance.requiresApproval ? "sent for approval" : "issued"}
 						</h2>
+						{issuance.requiresApproval && (
+							<p className="text-sm text-muted-foreground">
+								The workspace owner will review them. They're issued, and their verification pages go live, once
+								approved.
+							</p>
+						)}
 						{issuance.rowCount > total && (
 							<p className="text-sm text-muted-foreground">
 								{issuance.rowCount - total} recipient(s) with issues were skipped.
@@ -217,7 +235,9 @@ function JobProgress({ issuance, workspaceId }: IssuancePreviewProps) {
 					</div>
 				) : (
 					<div className="flex flex-col gap-3">
-						<h2 className="text-lg font-semibold">Issuing certificates…</h2>
+						<h2 className="text-lg font-semibold">
+							{issuance.requiresApproval ? "Sending for approval…" : "Issuing certificates…"}
+						</h2>
 						<div
 							role="progressbar"
 							aria-label="Issuing progress"
@@ -229,7 +249,7 @@ function JobProgress({ issuance, workspaceId }: IssuancePreviewProps) {
 							<div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${percent}%` }} />
 						</div>
 						<p className="text-sm text-muted-foreground">
-							{processed} of {total} issued. You can leave this page; issuing continues in the background.
+							{processed} of {total} done. You can leave this page; this continues in the background.
 						</p>
 					</div>
 				)}

@@ -5,6 +5,7 @@ import { PasswordInput } from "@/components/shared/password-input";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { type PasswordValues, passwordSchema } from "@/features/account/schemas";
+import { apiFetch, isApiError } from "@/lib/api-client";
 
 const EMPTY: PasswordValues = { currentPassword: "", newPassword: "", confirmPassword: "" };
 
@@ -25,11 +26,19 @@ export function PasswordForm({ hasPassword, onDone }: PasswordFormProps) {
 		defaultValues: EMPTY,
 	});
 
-	// ponytail: no API yet; replace with POST /auth/password (signs out other sessions)
-	const onSubmit = handleSubmit(() => {
-		reset(EMPTY);
-		toast.success(hasPassword ? "Password changed" : "Password set");
-		onDone();
+	// ponytail: setting a first password (Google-only accounts) has no API yet
+	const onSubmit = handleSubmit(async (values) => {
+		try {
+			await apiFetch("/v1/auth/change-password", {
+				method: "POST",
+				body: { currentPassword: values.currentPassword, newPassword: values.newPassword },
+			});
+			reset(EMPTY);
+			toast.success(hasPassword ? "Password changed. Other devices were signed out." : "Password set");
+			onDone();
+		} catch (error) {
+			toast.error(isApiError(error) ? error.message : "Couldn't change the password. Please try again.");
+		}
 	});
 
 	return (

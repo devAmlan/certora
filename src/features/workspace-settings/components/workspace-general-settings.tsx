@@ -13,15 +13,18 @@ export function WorkspaceGeneralSettings() {
 						key={activeWorkspace.id}
 						id={activeWorkspace.id}
 						name={activeWorkspace.name}
-						canEdit={activeWorkspace.role !== "member"}
+						canEdit={activeWorkspace.role === "owner" || activeWorkspace.role === "admin"}
 					/>
 				</SettingsSection>
-				<SettingsSection title="Delete Workspace">
-					<DeleteWorkspace
-						name={activeWorkspace.name}
-						isOnlyWorkspace={workspaces.length <= 1}
-					/>
-				</SettingsSection>
+				{/* only the owner can delete a workspace */}
+				{activeWorkspace.role === "owner" && (
+					<SettingsSection title="Delete Workspace">
+						<DeleteWorkspace
+							name={activeWorkspace.name}
+							isOnlyWorkspace={workspaces.length <= 1}
+						/>
+					</SettingsSection>
+				)}
 			</div>
 		</div>
 	);

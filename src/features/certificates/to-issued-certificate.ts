@@ -7,10 +7,7 @@ function localDate(value: string): Date {
 	return new Date(year, month - 1, day);
 }
 
-/**
- * The shape the certificate table and detail screens use. Approval isn't in the API yet, so issued
- * certificates read as approved; engagement comes from the API (all false until tracking exists).
- */
+/** The shape the certificate table and detail screens use; engagement is all false until tracking exists. */
 export function toIssuedCertificate(certificate: Certificate): IssuedCertificate {
 	return {
 		id: certificate.id,
@@ -19,7 +16,8 @@ export function toIssuedCertificate(certificate: Certificate): IssuedCertificate
 		templateName: certificate.certificateTemplate.name,
 		createdAt: localDate(certificate.issueDate),
 		status: {
-			approvalStatus: certificate.status === "draft" ? "pending" : "approved",
+			state: certificate.status,
+			rejectionReason: certificate.review.rejectionReason,
 			...certificate.engagement,
 		},
 		expiresAt: certificate.expirationDate ? localDate(certificate.expirationDate) : undefined,

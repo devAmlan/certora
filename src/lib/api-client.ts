@@ -122,10 +122,19 @@ export async function apiFetch<T>(
  * using the server's `Content-Disposition` file name when present. Throws `ApiError` like
  * `apiFetch`, so failures show in place instead of navigating to an error page.
  */
-export async function apiDownload(path: string, fallbackName: string): Promise<void> {
+export async function apiDownload(
+	path: string,
+	fallbackName: string,
+	request: { method?: "GET" | "POST"; body?: unknown } = {},
+): Promise<void> {
 	let res: Response;
 	try {
-		res = await fetch(`${API_URL}${path}`, { credentials: "include" });
+		res = await fetch(`${API_URL}${path}`, {
+			method: request.method ?? "GET",
+			credentials: "include",
+			headers: request.body === undefined ? undefined : { "Content-Type": "application/json" },
+			body: request.body === undefined ? undefined : JSON.stringify(request.body),
+		});
 	} catch {
 		throw new ApiError({ status: 0, code: "SERVER_UNREACHABLE", message: UNREACHABLE_MESSAGE });
 	}

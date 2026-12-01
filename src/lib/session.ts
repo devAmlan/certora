@@ -13,7 +13,7 @@ export const workspaceSchema = z.object({
 	id: z.string(),
 	name: z.string(),
 	plan: z.enum(["free", "pro", "business"]),
-	role: z.enum(["owner", "admin", "member"]),
+	role: z.enum(["owner", "admin", "member", "designer"]),
 	supportEmail: z.string().nullable(),
 });
 

@@ -29,6 +29,7 @@ import { Route as AppDesignsIndexRouteImport } from './routes/_app/designs/index
 import { Route as AppDesignsDesignIdRouteImport } from './routes/_app/designs/$designId'
 import { Route as AppDesignsCreateRouteImport } from './routes/_app/designs/create'
 import { Route as SettingsWorkspaceGeneralRouteImport } from './routes/settings/workspace/general'
+import { Route as SettingsWorkspaceTeamRouteImport } from './routes/settings/workspace/team'
 import { Route as AppCertificateTemplatesTemplateIdEditRouteImport } from './routes/_app/certificate-templates/$templateId/edit'
 import { Route as AppCertificatesIssuanceIndexRouteImport } from './routes/_app/certificates/issuance/index'
 import { Route as SettingsWorkspaceIssuerBrandingRouteImport } from './routes/settings/workspace/issuer/branding'
@@ -138,6 +139,11 @@ const SettingsWorkspaceGeneralRoute =
     path: '/workspace/general',
     getParentRoute: () => SettingsRoute,
   } as any)
+const SettingsWorkspaceTeamRoute = SettingsWorkspaceTeamRouteImport.update({
+  id: '/workspace/team',
+  path: '/workspace/team',
+  getParentRoute: () => SettingsRoute,
+} as any)
 const AppCertificateTemplatesTemplateIdEditRoute =
   AppCertificateTemplatesTemplateIdEditRouteImport.update({
     id: '/certificate-templates/$templateId/edit',
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/designs/$designId': typeof AppDesignsDesignIdRoute
   '/designs/create': typeof AppDesignsCreateRoute
   '/settings/workspace/general': typeof SettingsWorkspaceGeneralRoute
+  '/settings/workspace/team': typeof SettingsWorkspaceTeamRoute
   '/certificate-templates/': typeof AppCertificateTemplatesIndexRoute
   '/certificates/': typeof AppCertificatesIndexRoute
   '/designs/': typeof AppDesignsIndexRoute
@@ -211,6 +218,7 @@ export interface FileRoutesByTo {
   '/designs/$designId': typeof AppDesignsDesignIdRoute
   '/designs/create': typeof AppDesignsCreateRoute
   '/settings/workspace/general': typeof SettingsWorkspaceGeneralRoute
+  '/settings/workspace/team': typeof SettingsWorkspaceTeamRoute
   '/certificate-templates': typeof AppCertificateTemplatesIndexRoute
   '/certificates': typeof AppCertificatesIndexRoute
   '/designs': typeof AppDesignsIndexRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/_app/designs/$designId': typeof AppDesignsDesignIdRoute
   '/_app/designs/create': typeof AppDesignsCreateRoute
   '/settings/workspace/general': typeof SettingsWorkspaceGeneralRoute
+  '/settings/workspace/team': typeof SettingsWorkspaceTeamRoute
   '/_app/certificate-templates/': typeof AppCertificateTemplatesIndexRoute
   '/_app/certificates/': typeof AppCertificatesIndexRoute
   '/_app/designs/': typeof AppDesignsIndexRoute
@@ -267,6 +276,7 @@ export interface FileRouteTypes {
     | '/designs/$designId'
     | '/designs/create'
     | '/settings/workspace/general'
+    | '/settings/workspace/team'
     | '/certificate-templates/'
     | '/certificates/'
     | '/designs/'
@@ -292,6 +302,7 @@ export interface FileRouteTypes {
     | '/designs/$designId'
     | '/designs/create'
     | '/settings/workspace/general'
+    | '/settings/workspace/team'
     | '/certificate-templates'
     | '/certificates'
     | '/designs'
@@ -319,6 +330,7 @@ export interface FileRouteTypes {
     | '/_app/designs/$designId'
     | '/_app/designs/create'
     | '/settings/workspace/general'
+    | '/settings/workspace/team'
     | '/_app/certificate-templates/'
     | '/_app/certificates/'
     | '/_app/designs/'
@@ -481,6 +493,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsWorkspaceGeneralRouteImport
       parentRoute: typeof SettingsRoute
     }
+    '/settings/workspace/team': {
+      id: '/settings/workspace/team'
+      path: '/workspace/team'
+      fullPath: '/settings/workspace/team'
+      preLoaderRoute: typeof SettingsWorkspaceTeamRouteImport
+      parentRoute: typeof SettingsRoute
+    }
     '/_app/certificate-templates/$templateId/edit': {
       id: '/_app/certificate-templates/$templateId/edit'
       path: '/certificate-templates/$templateId/edit'
@@ -562,6 +581,7 @@ interface SettingsRouteChildren {
   SettingsAccountRoute: typeof SettingsAccountRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
   SettingsWorkspaceGeneralRoute: typeof SettingsWorkspaceGeneralRoute
+  SettingsWorkspaceTeamRoute: typeof SettingsWorkspaceTeamRoute
   SettingsWorkspaceIssuerBrandingRoute: typeof SettingsWorkspaceIssuerBrandingRoute
 }
 
@@ -569,6 +589,7 @@ const SettingsRouteChildren: SettingsRouteChildren = {
   SettingsAccountRoute: SettingsAccountRoute,
   SettingsIndexRoute: SettingsIndexRoute,
   SettingsWorkspaceGeneralRoute: SettingsWorkspaceGeneralRoute,
+  SettingsWorkspaceTeamRoute: SettingsWorkspaceTeamRoute,
   SettingsWorkspaceIssuerBrandingRoute: SettingsWorkspaceIssuerBrandingRoute,
 }
 

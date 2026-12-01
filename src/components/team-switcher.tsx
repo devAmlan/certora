@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
+import { toast } from "sonner";
 import { SignOutDialog } from "@/components/shared/sign-out-dialog";
 import {
 	DropdownMenu,
@@ -41,7 +42,7 @@ type TeamSwitcherProps = {
 	activeTeamId: string;
 };
 
-// ponytail: add workspace, organization settings and invite have no routes or handlers yet
+// ponytail: organization settings have no route yet; adding workspaces is restricted
 export function TeamSwitcher({ teams, activeTeamId }: TeamSwitcherProps) {
 	const { isMobile } = useSidebar();
 	const [isSignOutOpen, setIsSignOutOpen] = useState(false);
@@ -105,7 +106,10 @@ export function TeamSwitcher({ teams, activeTeamId }: TeamSwitcherProps) {
 									</DropdownMenuItem>
 								);
 							})}
-							<DropdownMenuItem className="gap-2 p-2 text-primary">
+							<DropdownMenuItem
+								className="gap-2 p-2 text-primary"
+								onClick={() => toast.info("Creating a new workspace is restricted.")}
+							>
 								<PlusIcon className="text-primary" />
 								Add Workspace
 							</DropdownMenuItem>
@@ -124,7 +128,7 @@ export function TeamSwitcher({ teams, activeTeamId }: TeamSwitcherProps) {
 						</DropdownMenuGroup>
 						<DropdownMenuSeparator />
 						<DropdownMenuGroup>
-							<DropdownMenuItem className="gap-2 p-2">
+							<DropdownMenuItem className="gap-2 p-2" render={<Link to="/settings/workspace/team" />}>
 								<UserPlusIcon /> Invite Members
 							</DropdownMenuItem>
 						</DropdownMenuGroup>

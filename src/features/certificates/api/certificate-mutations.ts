@@ -17,3 +17,36 @@ export function useDeleteCertificates(workspaceId: string) {
 		},
 	});
 }
+
+const reviewResultSchema = z.object({ updated: z.number().int(), skipped: z.number().int() });
+
+export type ReviewAction = "approve" | "reject" | "submit";
+
+const REVIEW_PATHS: Record<ReviewAction, string> = {
+	approve: "/v1/certificates/bulk-approve",
+	reject: "/v1/certificates/bulk-reject",
+	submit: "/v1/certificates/bulk-submit",
+};
+
+/**
+ * Approval: an owner approves (issues) or rejects certificates waiting for approval; anyone sends
+ * rejected ones back for approval. Lists, details and the usage meter refresh afterwards.
+ */
+export function useReviewCertificates(workspaceId: string) {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: ({ action, ids, reason }: { action: ReviewAction; ids: string[]; reason?: string }) =>
+			apiFetch(REVIEW_PATHS[action], {
+				method: "POST",
+				body: action === "reject" ? { ids, reason: reason || undefined } : { ids },
+				schema: reviewResultSchema,
+			}),
+		onSuccess: (_result, { ids }) =>
+			Promise.all([
+				queryClient.invalidateQueries({ queryKey: certificateKeys.lists(workspaceId) }),
+				...ids.map((id) =>
+					queryClient.invalidateQueries({ queryKey: certificateKeys.detail(workspaceId, id), exact: true }),
+				),
+			]),
+	});
+}

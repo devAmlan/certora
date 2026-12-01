@@ -26,7 +26,7 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-// ponytail: only Account, Workspace › General and Issuer › Branding are built; the rest render as "#" until their pages exist
+// ponytail: only Account, Workspace › General, Team Members and Issuer › Branding are built; the rest render as "#" until their pages exist
 const groups: NavGroup[] = [
 	{
 		label: "User",
@@ -53,7 +53,7 @@ const groups: NavGroup[] = [
 			{ title: "Email Settings", icon: <MailIcon /> },
 			{ title: "Attributes", icon: <BracesIcon /> },
 			{ title: "Custom Fonts", icon: <TypeIcon /> },
-			{ title: "Team Members", icon: <UsersIcon /> },
+			{ title: "Team Members", to: "/settings/workspace/team", icon: <UsersIcon /> },
 			{ title: "Roles", icon: <ShieldCheckIcon /> },
 			{ title: "Activity Logs", icon: <FileClockIcon /> },
 			{ title: "Developers", icon: <CodeIcon /> },

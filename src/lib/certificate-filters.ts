@@ -23,9 +23,9 @@ export const CERTIFICATE_FILTERS: FilterGroup<IssuedCertificate>[] = [
 				kind: "choice",
 				label: "Status",
 				choices: [
-					{ label: "Draft", matches: (c) => c.status.approvalStatus !== "approved" && !isScheduled(c) },
+					{ label: "Draft", matches: (c) => c.status.state === "draft" && !isScheduled(c) },
 					{ label: "Scheduled", matches: isScheduled },
-					{ label: "Issued", matches: (c) => c.status.approvalStatus === "approved" && !isExpired(c) },
+					{ label: "Issued", matches: (c) => c.status.state === "issued" && !isExpired(c) },
 					{ label: "Expired", matches: isExpired },
 				],
 			},
@@ -33,9 +33,9 @@ export const CERTIFICATE_FILTERS: FilterGroup<IssuedCertificate>[] = [
 				kind: "choice",
 				label: "Approval",
 				choices: [
-					{ label: "Pending", matches: (c) => c.status.approvalStatus === "pending" },
-					{ label: "Approved", matches: (c) => c.status.approvalStatus === "approved" },
-					{ label: "Rejected", matches: (c) => c.status.approvalStatus === "rejected" },
+					{ label: "Pending", matches: (c) => c.status.state === "pending_approval" },
+					{ label: "Approved", matches: (c) => c.status.state === "issued" || c.status.state === "expired" },
+					{ label: "Rejected", matches: (c) => c.status.state === "rejected" },
 				],
 			},
 			{

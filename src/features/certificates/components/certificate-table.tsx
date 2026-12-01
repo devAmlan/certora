@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { useDeleteCertificates } from "@/features/certificates/api/certificate-mutations";
+import {
+	type ReviewAction,
+	useDeleteCertificates,
+	useReviewCertificates,
+} from "@/features/certificates/api/certificate-mutations";
 import { CertificateBulkActions } from "@/features/certificates/components/certificate-bulk-actions";
 import { CertificateStatusIcons } from "@/features/certificates/components/certificate-status-icons";
 import { useSession } from "@/hooks/use-session";
@@ -20,10 +24,31 @@ export function CertificateTable({ certificates }: { certificates: IssuedCertifi
 	const selected = certificates.filter((c) => selectedIds.has(c.id));
 	const isAllSelected = certificates.length > 0 && selected.length === certificates.length;
 	const isSomeSelected = selected.length > 0 && !isAllSelected;
-	const canSendForApproval = selected.some((c) => c.status.approvalStatus !== "approved");
+	const pendingIds = selected.filter((c) => c.status.state === "pending_approval").map((c) => c.id);
+	const rejectedIds = selected.filter((c) => c.status.state === "rejected").map((c) => c.id);
 	const { activeWorkspace } = useSession();
 	const canDelete = activeWorkspace.role === "owner" || activeWorkspace.role === "admin";
+	const canApprove = activeWorkspace.role === "owner";
 	const deleteCertificates = useDeleteCertificates(activeWorkspace.id);
+	const review = useReviewCertificates(activeWorkspace.id);
+
+	async function handleReview(action: ReviewAction, ids: readonly string[], reason?: string) {
+		try {
+			const { updated } = await review.mutateAsync({ action, ids: [...ids], reason });
+			const noun = updated === 1 ? "1 certificate" : `${updated} certificates`;
+			toast.success(
+				action === "approve"
+					? `${noun} approved and issued`
+					: action === "reject"
+						? `${noun} rejected`
+						: `${noun} sent for approval`,
+			);
+			setSelectedIds(new Set());
+		} catch (e) {
+			toast.error(isApiError(e) ? e.message : "Couldn't update the certificates. Please try again.");
+			throw e;
+		}
+	}
 
 	function handleDelete() {
 		const ids = selected.map((c) => c.id);
@@ -113,9 +138,13 @@ export function CertificateTable({ certificates }: { certificates: IssuedCertifi
 				<AnimatePresence>
 					{selected.length > 0 && (
 						<CertificateBulkActions
-							selectedCount={selected.length}
+							selectedIds={selected.map((c) => c.id)}
 							isAllSelected={isAllSelected}
-							canSendForApproval={canSendForApproval}
+							pendingIds={pendingIds}
+							rejectedIds={rejectedIds}
+							canApprove={canApprove}
+							reviewing={review.isPending ? review.variables.action : null}
+							onReview={handleReview}
 							onClear={() => setSelectedIds(new Set())}
 							canDelete={canDelete}
 							isDeleting={deleteCertificates.isPending}

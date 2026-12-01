@@ -1,6 +1,5 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DeleteAccountDialog } from "@/features/account/components/delete-account-dialog";
 import { EmailForm } from "@/features/account/components/email-form";
 import { LoginMethods } from "@/features/account/components/login-methods";
 import { PersonalInfoForm } from "@/features/account/components/personal-info-form";
@@ -43,12 +42,6 @@ export function AccountSettings() {
 							Set Up
 						</Button>
 					</div>
-				</SettingsSection>
-				<SettingsSection
-					title="Delete Account"
-					description="Permanently remove your account and the workspaces you own."
-				>
-					<DeleteAccountDialog />
 				</SettingsSection>
 			</div>
 		</div>

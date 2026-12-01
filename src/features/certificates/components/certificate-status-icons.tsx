@@ -1,21 +1,27 @@
 import {
 	AwardIcon,
+	CalendarClockIcon,
+	CalendarXIcon,
 	ClockIcon,
 	EyeIcon,
 	FileCheckIcon,
+	FilePenIcon,
 	FileXIcon,
 	type LucideIcon,
 	MailIcon,
 	Share2Icon,
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import type { ApprovalStatus, CertificateStatus } from "@/lib/certificate-types";
+import type { CertificateState, CertificateStatus } from "@/lib/certificate-types";
 import { cn } from "@/lib/utils";
 
-const APPROVAL: Record<ApprovalStatus, { label: string; icon: LucideIcon; className: string }> = {
-	pending: { label: "Pending", icon: ClockIcon, className: "text-warning" },
-	approved: { label: "Approved", icon: FileCheckIcon, className: "text-success" },
+const STATE: Record<CertificateState, { label: string; icon: LucideIcon; className: string }> = {
+	draft: { label: "Draft", icon: FilePenIcon, className: "text-muted-foreground" },
+	scheduled: { label: "Scheduled", icon: CalendarClockIcon, className: "text-muted-foreground" },
+	pending_approval: { label: "Pending approval", icon: ClockIcon, className: "text-warning" },
 	rejected: { label: "Rejected", icon: FileXIcon, className: "text-destructive" },
+	issued: { label: "Issued", icon: FileCheckIcon, className: "text-success" },
+	expired: { label: "Expired", icon: CalendarXIcon, className: "text-muted-foreground" },
 };
 
 const STATUS_STEPS = [
@@ -33,20 +39,22 @@ const STATUS_STEPS = [
 const TRIGGER_CLASS = "rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export function CertificateStatusIcons({ status }: { status: CertificateStatus }) {
-	const approval = APPROVAL[status.approvalStatus];
-	const ApprovalIcon = approval.icon;
+	const state = STATE[status.state];
+	const StateIcon = state.icon;
+	const stateLabel =
+		status.state === "rejected" && status.rejectionReason ? `Rejected: ${status.rejectionReason}` : state.label;
 	return (
 		<div className="flex items-center gap-2">
 			<Tooltip>
 				<TooltipTrigger
 					render={<span />}
-					aria-label={`Approval status: ${approval.label}`}
+					aria-label={stateLabel}
 					className={TRIGGER_CLASS}
 					tabIndex={0}
 				>
-					<ApprovalIcon className={cn("size-4", approval.className)} />
+					<StateIcon className={cn("size-4", state.className)} />
 				</TooltipTrigger>
-				<TooltipContent>Approval status: {approval.label}</TooltipContent>
+				<TooltipContent>{stateLabel}</TooltipContent>
 			</Tooltip>
 			{STATUS_STEPS.map(({ key, done, notDone, icon: Icon }) => {
 				const isDone = status[key];

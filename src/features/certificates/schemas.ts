@@ -35,6 +35,8 @@ export const issuanceSchema = z.object({
 	designId: z.string(),
 	method: z.enum(["manual", "spreadsheet"]),
 	status: z.enum(["draft", "scheduled", "issuing", "completed", "failed"]),
+	/** issued by an admin or member: its certificates wait for an owner's approval */
+	requiresApproval: z.boolean(),
 	columns: z.array(issuanceColumnSchema),
 	availableAttributes: z.array(issuanceAttributeSchema),
 	rowCount: z.number(),
@@ -64,6 +66,7 @@ export const issueResultSchema = z.object({
 	status: z.literal("queued"),
 	issuableRowCount: z.number(),
 	skippedRowCount: z.number(),
+	requiresApproval: z.boolean(),
 });
 export type IssueResult = z.infer<typeof issueResultSchema>;
 
@@ -78,12 +81,14 @@ export type IssuanceJob = z.infer<typeof issuanceJobSchema>;
 
 // ---------- certificates ----------
 
-export const CERTIFICATE_STATUSES = ["draft", "scheduled", "issued", "expired"] as const;
+export const CERTIFICATE_STATUSES = ["draft", "scheduled", "pending_approval", "rejected", "issued", "expired"] as const;
 export type CertificateStatusValue = (typeof CERTIFICATE_STATUSES)[number];
 
 export const CERTIFICATE_STATUS_LABELS: Record<CertificateStatusValue, string> = {
 	draft: "Draft",
 	scheduled: "Scheduled",
+	pending_approval: "Pending approval",
+	rejected: "Rejected",
 	issued: "Issued",
 	expired: "Expired",
 };
@@ -109,6 +114,7 @@ export const certificateSchema = z.object({
 	issueDate: dateSchema,
 	expirationDate: dateSchema.nullable(),
 	scheduledAt: z.string().nullable(),
+	review: z.object({ reviewedAt: z.string().nullable(), rejectionReason: z.string().nullable() }),
 	verificationUrl: z.string(),
 	createdAt: z.iso.datetime({ offset: true }).transform((value) => new Date(value)),
 	updatedAt: z.iso.datetime({ offset: true }).transform((value) => new Date(value)),
