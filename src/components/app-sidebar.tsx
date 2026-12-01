@@ -1,7 +1,6 @@
 import {
 	AwardIcon,
 	ChartLineIcon,
-	ClipboardListIcon,
 	HomeIcon,
 	ImageIcon,
 	MailIcon,
@@ -47,7 +46,6 @@ const groups: NavGroup[] = [
 		items: [
 			{ title: "Design Templates", to: "/designs", icon: <ImageIcon /> },
 			{ title: "Email Templates", icon: <MailIcon /> },
-			{ title: "Forms", icon: <ClipboardListIcon /> },
 		],
 	},
 	{

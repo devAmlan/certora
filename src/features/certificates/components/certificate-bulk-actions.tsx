@@ -1,4 +1,4 @@
-import { DownloadIcon, MailIcon, SendIcon, Trash2Icon, XIcon } from "lucide-react";
+import { DownloadIcon, LoaderCircleIcon, MailIcon, SendIcon, Trash2Icon, XIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,9 @@ type CertificateBulkActionsProps = {
 	selectedCount: number;
 	isAllSelected: boolean;
 	canSendForApproval: boolean;
+	/** owners and admins only */
+	canDelete: boolean;
+	isDeleting: boolean;
 	onClear: () => void;
 	onDelete: () => void;
 };
@@ -17,6 +20,8 @@ export function CertificateBulkActions({
 	selectedCount,
 	isAllSelected,
 	canSendForApproval,
+	canDelete,
+	isDeleting,
 	onClear,
 	onDelete,
 }: CertificateBulkActionsProps) {
@@ -36,7 +41,7 @@ export function CertificateBulkActions({
 				selected
 			</span>
 			<Separator orientation="vertical" className="mx-1 h-5" />
-			{/* ponytail: bulk actions (and the delete itself) are inert until the certificates API exists */}
+			{/* ponytail: export, resend and approval are inert until their APIs exist; delete is live */}
 			<ExportCertificatesDialog
 				count={selectedCount}
 				trigger={
@@ -56,21 +61,25 @@ export function CertificateBulkActions({
 			>
 				<SendIcon /> <span className="hidden sm:inline">Send for Approval</span>
 			</Button>
-			<ConfirmDeleteDialog
-				title={`Delete ${noun}?`}
-				description={`${selectedCount === 1 ? "This certificate" : "These certificates"} will be permanently deleted and recipients will lose access. This can't be undone.`}
-				onConfirm={onDelete}
-				trigger={
-					<Button
-						variant="ghost"
-						size="sm"
-						aria-label="Delete"
-						className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-					>
-						<Trash2Icon /> <span className="hidden sm:inline">Delete</span>
-					</Button>
-				}
-			/>
+			{canDelete && (
+				<ConfirmDeleteDialog
+					title={`Delete ${noun}?`}
+					description={`${selectedCount === 1 ? "This certificate" : "These certificates"} will be deleted and recipients will lose access to ${selectedCount === 1 ? "its" : "their"} verification page. Deleted certificates still count toward your plan's usage. This can't be undone.`}
+					onConfirm={onDelete}
+					trigger={
+						<Button
+							variant="ghost"
+							size="sm"
+							aria-label="Delete"
+							disabled={isDeleting}
+							className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+						>
+							{isDeleting ? <LoaderCircleIcon className="animate-spin" /> : <Trash2Icon />}{" "}
+							<span className="hidden sm:inline">{isDeleting ? "Deleting…" : "Delete"}</span>
+						</Button>
+					}
+				/>
+			)}
 			<Separator orientation="vertical" className="mx-1 h-5" />
 			<Button variant="ghost" size="icon-sm" aria-label="Clear selection" onClick={onClear}>
 				<XIcon />

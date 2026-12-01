@@ -3,7 +3,7 @@ import { PlusIcon } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { AnalyticsEmptyState } from "@/features/analytics/components/analytics-empty-state";
-import { IssueCertificatesButton } from "@/components/shared/issue-certificates-button";
+import { IssueCertificatesButton } from "@/features/certificate-templates";
 
 export const Route = createFileRoute("/_app/analytics")({ component: AnalyticsPage });
 

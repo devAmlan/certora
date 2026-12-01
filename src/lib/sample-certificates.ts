@@ -56,6 +56,3 @@ export const SAMPLE_CERTIFICATES: IssuedCertificate[] = RECIPIENTS.map(({ id, na
 	expiresAt: i % 5 === 0 ? new Date(2027, 10, 28) : undefined,
 }));
 
-export function findSampleCertificate(id: string): IssuedCertificate | undefined {
-	return SAMPLE_CERTIFICATES.find((c) => c.id === id);
-}

@@ -1,6 +1,6 @@
 import { ChartColumnIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { IssueCertificatesButton } from "@/components/shared/issue-certificates-button";
+import { IssueCertificatesButton } from "@/features/certificate-templates";
 import { Card, CardContent } from "@/components/ui/card";
 
 import { CertificateStats } from "@/features/dashboard/components/certificate-stats";

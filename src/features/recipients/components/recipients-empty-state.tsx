@@ -1,6 +1,6 @@
 import { PlusIcon, UsersIcon } from "lucide-react";
 import { EmptyIllustration } from "@/components/shared/empty-illustration";
-import { IssueCertificatesButton } from "@/components/shared/issue-certificates-button";
+import { IssueCertificatesButton } from "@/features/certificate-templates";
 
 export function RecipientsEmptyState() {
 	return (

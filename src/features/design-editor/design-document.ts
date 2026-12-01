@@ -54,9 +54,29 @@ const LEGACY_ASSET_IDS: ReadonlyMap<string, string> = new Map([
 	["default-frame", "builtin:frame-classic-indigo-portrait"],
 ]);
 
+const BUILTIN = "builtin:";
+
+/**
+ * The id a document stores for an image. Elements-panel artwork is also uploaded as
+ * `builtin:element-<id>` (backend gallery seed), so saved designs reference that and the server
+ * renderer can draw it; old ids map to their built-in replacement.
+ */
+function documentAssetId(uploadId: string): string {
+	const legacy = LEGACY_ASSET_IDS.get(uploadId);
+	if (legacy) return legacy;
+	return CATALOG_IMAGE_SOURCES.has(uploadId) ? `${BUILTIN}${uploadId}` : uploadId;
+}
+
+/** The editor-side id for a stored asset id: catalog artwork keeps its panel id. */
+function editorAssetId(assetId: string): string {
+	const catalogId = assetId.startsWith(BUILTIN) ? assetId.slice(BUILTIN.length) : assetId;
+	return CATALOG_IMAGE_SOURCES.has(catalogId) ? catalogId : assetId;
+}
+
 function resolveImageSource(assetId: string): string | undefined {
-	const id = LEGACY_ASSET_IDS.get(assetId) ?? assetId;
-	return builtinAssetUrl(id) ?? CATALOG_IMAGE_SOURCES.get(id);
+	const id = editorAssetId(LEGACY_ASSET_IDS.get(assetId) ?? assetId);
+	// catalog artwork draws from the bundled copy (identical to the uploaded one)
+	return CATALOG_IMAGE_SOURCES.get(id) ?? builtinAssetUrl(id);
 }
 
 // artwork colours are design data, not theme tokens
@@ -87,7 +107,13 @@ function toDocumentElement(element: EditorElement): DesignElement {
 	};
 	switch (element.kind) {
 		case "image":
-			return { ...base, kind: "image", assetId: element.uploadId, name: element.name, height: element.height };
+			return {
+				...base,
+				kind: "image",
+				assetId: documentAssetId(element.uploadId),
+				name: element.name,
+				height: element.height,
+			};
 		case "text":
 			return {
 				...base,
@@ -114,7 +140,11 @@ function fromDocumentElement(element: DesignElement): EditorElement {
 	switch (element.kind) {
 		case "image": {
 			const { assetId, ...rest } = element;
-			return { ...rest, uploadId: assetId, src: resolveImageSource(assetId) ?? MISSING_IMAGE_SRC };
+			return {
+				...rest,
+				uploadId: editorAssetId(assetId),
+				src: resolveImageSource(assetId) ?? MISSING_IMAGE_SRC,
+			};
 		}
 		case "text":
 		case "qr":

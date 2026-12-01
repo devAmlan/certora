@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CopyIcon, FilePenLineIcon, IdCardIcon, PencilIcon, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
-import { IssueCertificatesDialog } from "@/components/shared/issue-certificates-dialog";
 import { ItemMenu } from "@/components/shared/item-menu";
 import { ResourceList } from "@/components/shared/resource-list";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +14,7 @@ import {
 	templateOptionsQueryOptions,
 } from "@/features/certificate-templates/api/template-queries";
 import { ATTACHABLE_DESIGNS_PARAMS } from "@/features/certificate-templates/attachable-designs";
+import { IssueCertificatesDialog } from "@/features/certificate-templates/components/issue-certificates-dialog";
 import { TemplatesErrorState } from "@/features/certificate-templates/components/templates-error-state";
 import {
 	resolveTemplateListSearch,
@@ -39,21 +39,20 @@ const SORT_OPTIONS = TEMPLATE_SORTS.map((value) => ({ value, label: TEMPLATE_SOR
 const labelOf = (options: readonly TemplateOption[] | undefined, value: string) =>
 	options?.find((o) => o.value === value)?.label ?? value;
 
-type TemplateActionsProps = { template: CertificateTemplate; templates: CertificateTemplate[] };
+type TemplateActionsProps = { template: CertificateTemplate };
 
-function TemplateActions({ template, templates }: TemplateActionsProps) {
+function TemplateActions({ template }: TemplateActionsProps) {
 	return (
 		<>
 			<Button
 				variant="outline"
 				nativeButton={false}
-				render={<Link to="/certificates" search={{ templateName: template.name }} />}
+				render={<Link to="/certificates" search={{ templateId: [template.id] }} />}
 			>
 				<IdCardIcon /> View
 			</Button>
 			{/* ponytail: issuing is not wired to the API yet (§8) */}
 			<IssueCertificatesDialog
-				templates={templates}
 				defaultTemplateId={template.id}
 				trigger={
 					<Button>
@@ -226,7 +225,7 @@ export function CertificateTemplateList({ search, onSearchChange }: CertificateT
 					{name}
 				</Link>
 			)}
-			renderActions={(t) => <TemplateActions template={t} templates={items} />}
+			renderActions={(t) => <TemplateActions template={t} />}
 			renderMenu={(t) => (
 				<ItemMenu
 					noun="certificate template"

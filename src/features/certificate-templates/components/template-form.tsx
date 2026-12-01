@@ -149,7 +149,7 @@ export function TemplateForm({ template }: TemplateFormProps) {
 		defaultValues: toFormValues(template),
 	});
 	const [skillInput, setSkillInput] = useState("");
-	const [created, setCreated] = useState({ open: false, name: "" });
+	const [created, setCreated] = useState<{ id: string; name: string } | null>(null);
 	const descriptionLength = useWatch({ control, name: "description" }).length;
 
 	function designInfo(id: string): AttachedDesignInfo {
@@ -176,7 +176,7 @@ export function TemplateForm({ template }: TemplateFormProps) {
 			});
 		} else {
 			createTemplate.mutate(body, {
-				onSuccess: (saved) => setCreated({ open: true, name: saved.name }),
+				onSuccess: (saved) => setCreated({ id: saved.id, name: saved.name }),
 				onError: handleSaveError,
 			});
 		}
@@ -428,11 +428,7 @@ export function TemplateForm({ template }: TemplateFormProps) {
 					{isEditing ? "Save Changes" : "Create Certificate Template"}
 				</LoadingButton>
 			</div>
-			<TemplateCreatedDialog
-				open={created.open}
-				name={created.name}
-				onOpenChange={(open) => setCreated((c) => ({ ...c, open }))}
-			/>
+			<TemplateCreatedDialog template={created} />
 		</form>
 	);
 }

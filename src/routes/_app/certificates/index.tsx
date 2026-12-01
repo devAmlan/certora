@@ -1,17 +1,31 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
-import { IssueCertificatesButton } from "@/components/shared/issue-certificates-button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { IssueCertificatesButton } from "@/features/certificate-templates";
+import { certificateListQueryOptions } from "@/features/certificates/api/certificate-queries";
 import { CertificateList } from "@/features/certificates/components/certificate-list";
+import { resolveCertificateListSearch, toCertificateListParams } from "@/features/certificates/list-search";
+import { certificateListSearchSchema } from "@/features/certificates/schemas";
+import { getActiveWorkspace, sessionQueryOptions } from "@/lib/session";
 
 export const Route = createFileRoute("/_app/certificates/")({
-	validateSearch: z.object({ templateName: z.string().optional() }),
+	validateSearch: certificateListSearchSchema,
+	loaderDeps: ({ search }) => search,
+	loader: async ({ context: { queryClient }, deps }) => {
+		const session = await queryClient.ensureQueryData(sessionQueryOptions);
+		const workspace = session ? getActiveWorkspace(session) : undefined;
+		if (!workspace) return;
+		// prefetch only: a failed request shows the list's inline error instead of the route error screen
+		await queryClient.prefetchQuery(
+			certificateListQueryOptions(workspace.id, toCertificateListParams(resolveCertificateListSearch(deps))),
+		);
+	},
 	component: AllCertificatesPage,
 });
 
 function AllCertificatesPage() {
-	const { templateName } = Route.useSearch();
+	const search = Route.useSearch();
+	const navigate = Route.useNavigate();
 
 	return (
 		<>
@@ -21,8 +35,7 @@ function AllCertificatesPage() {
 				<span className="font-medium">All Certificates</span>
 				<IssueCertificatesButton className="ml-auto">Issue Certificates</IssueCertificatesButton>
 			</header>
-			{/* keyed so a new template search param re-applies the preset filter */}
-			<CertificateList key={templateName} templateName={templateName} />
+			<CertificateList search={search} onSearchChange={(next) => navigate({ search: next })} />
 		</>
 	);
 }

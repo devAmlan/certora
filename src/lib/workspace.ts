@@ -19,7 +19,7 @@ const onboardingSchema = z.object({
 });
 
 /** Keys include the workspace id so switching workspace never shows the previous one's data. */
-const workspaceKeys = {
+export const workspaceKeys = {
 	all: ["workspace"] as const,
 	usage: (workspaceId: string) => [...workspaceKeys.all, "usage", workspaceId] as const,
 	onboarding: (workspaceId: string) => [...workspaceKeys.all, "onboarding", workspaceId] as const,

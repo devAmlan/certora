@@ -64,26 +64,6 @@ export function filterLabel(groupLabel: string | undefined, optionLabel: string)
 	return groupLabel ? `${groupLabel} ${optionLabel}` : optionLabel;
 }
 
-/** an "is" filter applied up front, e.g. from a URL search param; undefined if the option doesn't exist */
-export function presetFilter<T>(
-	groups: readonly FilterGroup<T>[],
-	groupLabel: string,
-	optionLabel: string,
-	values: readonly string[],
-): ActiveFilter<T> | undefined {
-	const option = groups
-		.find((g) => g.label === groupLabel)
-		?.options.find((o) => o.label === optionLabel);
-	if (!option) return undefined;
-	return {
-		id: filterId(groupLabel, optionLabel),
-		label: filterLabel(groupLabel, optionLabel),
-		option,
-		operator: "is",
-		values,
-	};
-}
-
 /** the labels shown as checkboxes in the filter popover */
 export function filterValues<T>(option: FilterableOption<T>, items: readonly T[]): string[] {
 	switch (option.kind) {

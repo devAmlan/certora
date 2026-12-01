@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { BadgeCheckIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { IssueCertificatesButton } from "@/components/shared/issue-certificates-button";
+import { IssueCertificatesButton } from "@/features/certificate-templates";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table";

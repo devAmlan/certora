@@ -1,5 +1,5 @@
 import { FileBadgeIcon, PlusIcon, SearchIcon } from "lucide-react";
-import { IssueCertificatesButton } from "@/components/shared/issue-certificates-button";
+import { IssueCertificatesButton } from "@/features/certificate-templates";
 
 export function CertificatesEmptyState() {
 	return (

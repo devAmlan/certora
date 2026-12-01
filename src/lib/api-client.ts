@@ -38,6 +38,11 @@ export class ApiError extends Error {
 	}
 }
 
+/** Absolute URL of an API path, for requests the browser makes itself (e.g. `<img src>`). */
+export function apiUrl(path: string): string {
+	return `${API_URL}${path}`;
+}
+
 export function isApiError(error: unknown, status?: number): error is ApiError {
 	return error instanceof ApiError && (status === undefined || error.status === status);
 }
@@ -45,12 +50,15 @@ export function isApiError(error: unknown, status?: number): error is ApiError {
 type ApiRequest<T> = {
 	method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 	body?: unknown;
+	/** extra request headers, e.g. `Idempotency-Key` */
+	headers?: Record<string, string>;
 	schema: z.ZodType<T>;
 };
 
 type ApiRequestNoContent = {
 	method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 	body?: unknown;
+	headers?: Record<string, string>;
 	schema?: undefined;
 };
 
@@ -85,14 +93,14 @@ export async function apiFetch<T>(path: string, request: ApiRequest<T>): Promise
 export async function apiFetch(path: string, request?: ApiRequestNoContent): Promise<void>;
 export async function apiFetch<T>(
 	path: string,
-	{ method = "GET", body, schema }: Partial<ApiRequest<T>> = {},
+	{ method = "GET", body, headers, schema }: Partial<ApiRequest<T>> = {},
 ): Promise<T | undefined> {
 	let res: Response;
 	try {
 		res = await fetch(`${API_URL}${path}`, {
 			method,
 			credentials: "include",
-			headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+			headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers },
 			body: body === undefined ? undefined : JSON.stringify(body),
 		});
 	} catch {
@@ -107,4 +115,28 @@ export async function apiFetch<T>(
 		return undefined;
 	}
 	return schema.parse(await res.json());
+}
+
+/**
+ * Downloads a file from the API (with the session cookie) and saves it through the browser,
+ * using the server's `Content-Disposition` file name when present. Throws `ApiError` like
+ * `apiFetch`, so failures show in place instead of navigating to an error page.
+ */
+export async function apiDownload(path: string, fallbackName: string): Promise<void> {
+	let res: Response;
+	try {
+		res = await fetch(`${API_URL}${path}`, { credentials: "include" });
+	} catch {
+		throw new ApiError({ status: 0, code: "SERVER_UNREACHABLE", message: UNREACHABLE_MESSAGE });
+	}
+	if (!res.ok) throw await toApiError(res);
+
+	const disposition = res.headers.get("Content-Disposition") ?? "";
+	const name = /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? fallbackName;
+	const url = URL.createObjectURL(await res.blob());
+	const link = document.createElement("a");
+	link.href = url;
+	link.download = name;
+	link.click();
+	setTimeout(() => URL.revokeObjectURL(url), 0);
 }
