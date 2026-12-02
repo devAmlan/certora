@@ -16,6 +16,7 @@ Frontend repo for a certificate builder (design templates, fill in recipient dat
 10. **Never import `src/server/**` from client code**, and never put secrets in client code.
 11. **Validate external data with zod** at every boundary (API, URL params, env, uploads).
 12. **Don't hand-edit** `routeTree.gen.ts` or shadcn-generated files in `components/ui`.
+13. **shadcn components only for UI controls** — never native date/time/color pickers or `<select>` (see shadcn/ui section).
 
 ## Stack
 
@@ -152,6 +153,7 @@ src/
 - Add components with the CLI: `pnpm dlx shadcn@latest add <component>`. Don't hand-write copies of primitives.
 - `components/ui/*` is vendored code: **don't restyle ad hoc**. Customize via variants/tokens; wrap in `components/shared` when app behavior is needed.
 - Check `components/ui` before building any new primitive (button, dialog, select, tabs, tooltip, popover, form, sonner toast, etc.).
+- **Never use native browser pickers/controls** whose UI the browser draws: no `<input type="date" | "time" | "datetime-local" | "month" | "color">`, no native `<select>`. Use shadcn equivalents — dates via `DatePicker` (`@/components/shared/date-picker`, built on `Calendar` + `Popover`), choices via `Select`/`DropdownMenu`. Plain text inputs use shadcn `Input`.
 - Use icons from `lucide-react` only.
 - Forms: shadcn `Form` / field components + `react-hook-form` + zod resolver. One zod schema shared by client validation and server handler.
 - `components/ui` is excluded from stricter Biome rules if it fights generated code (configure via overrides, not inline ignores).

@@ -1,19 +1,21 @@
 import {
 	AwardIcon,
 	ChartLineIcon,
-	CircleArrowUpIcon,
-	ClipboardListIcon,
 	HomeIcon,
 	ImageIcon,
 	MailIcon,
-	RocketIcon,
+	PlugIcon,
+	SendIcon,
 	UsersIcon,
-	WaypointsIcon,
+	WorkflowIcon,
 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { type NavGroup, NavMain } from "@/components/nav-main";
+import { GettingStartedCard } from "@/components/getting-started-card";
 import { TeamSwitcher } from "@/components/team-switcher";
-import { Button } from "@/components/ui/button";
+import { UsageMeter } from "@/components/usage-meter";
+import { useSession } from "@/hooks/use-session";
+import { formatPlan } from "@/lib/session";
 import {
 	Sidebar,
 	SidebarContent,
@@ -22,23 +24,20 @@ import {
 	SidebarRail,
 } from "@/components/ui/sidebar";
 
-const teams = [{ name: "amlan's work", logo: <AwardIcon />, plan: "Free" }];
-
 const groups: NavGroup[] = [
 	{
 		label: "Issue & Track",
 		items: [
 			{ title: "Dashboard", to: "/dashboard", icon: <HomeIcon /> },
 			{
-				title: "Credentials",
+				title: "Certificates",
 				icon: <AwardIcon />,
 				children: [
-					{ title: "Credential Templates", to: "/credential-templates" },
-					{ title: "All Credentials", match: ["/credentials"] },
+					{ title: "Certificate Templates", to: "/certificate-templates" },
+					{ title: "All Certificates", to: "/certificates" },
 				],
 			},
-			{ title: "Recipients", icon: <UsersIcon />, badge: "New" },
-			{ title: "Pathways", icon: <WaypointsIcon /> },
+			{ title: "Recipients", to: "/recipients", icon: <UsersIcon />, badge: "New" },
 			{ title: "Analytics", to: "/analytics", icon: <ChartLineIcon /> },
 		],
 	},
@@ -47,37 +46,37 @@ const groups: NavGroup[] = [
 		items: [
 			{ title: "Design Templates", to: "/designs", icon: <ImageIcon /> },
 			{ title: "Email Templates", icon: <MailIcon /> },
-			{ title: "Forms", icon: <ClipboardListIcon /> },
+		],
+	},
+	{
+		label: "Workflows",
+		items: [
+			{ title: "Integrations", icon: <PlugIcon /> },
+			{ title: "Automations", icon: <WorkflowIcon /> },
+			{ title: "Emails", icon: <SendIcon />, badge: "New" },
 		],
 	},
 ];
 
 export function AppSidebar(props: ComponentProps<typeof Sidebar>) {
+	const { workspaces, activeWorkspace } = useSession();
+	const teams = workspaces.map((workspace) => ({
+		id: workspace.id,
+		name: workspace.name,
+		logo: <AwardIcon />,
+		plan: formatPlan(workspace.plan),
+	}));
 	return (
 		<Sidebar collapsible="icon" {...props}>
 			<SidebarHeader>
-				<TeamSwitcher teams={teams} />
+				<TeamSwitcher teams={teams} activeTeamId={activeWorkspace.id} />
 			</SidebarHeader>
 			<SidebarContent>
 				<NavMain groups={groups} />
 			</SidebarContent>
 			<SidebarFooter className="group-data-[collapsible=icon]:hidden">
-				<div className="flex items-center justify-between rounded-lg border p-3 text-sm">
-					<span className="flex items-center gap-2">
-						<RocketIcon className="size-4" /> Getting Started
-					</span>
-					<span>33%</span>
-				</div>
-				<div className="flex flex-col gap-2 rounded-lg bg-muted p-3 text-sm">
-					<div className="flex justify-between">
-						<span>Credential Usage</span>
-						<span>0 / 250</span>
-					</div>
-					<div className="h-2 rounded-full bg-border" />
-					<Button>
-						<CircleArrowUpIcon /> Upgrade
-					</Button>
-				</div>
+				<GettingStartedCard workspaceId={activeWorkspace.id} />
+				<UsageMeter workspaceId={activeWorkspace.id} />
 			</SidebarFooter>
 			<SidebarRail />
 		</Sidebar>

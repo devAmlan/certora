@@ -11,13 +11,30 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as AppAnalyticsRouteImport } from './routes/_app/analytics'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
-import { Route as AppCredentialTemplatesIndexRouteImport } from './routes/_app/credential-templates/index'
-import { Route as AppCredentialTemplatesCreateRouteImport } from './routes/_app/credential-templates/create'
-import { Route as AppCredentialsIssuanceRouteImport } from './routes/_app/credentials/issuance'
+import { Route as AppRecipientsRouteImport } from './routes/_app/recipients'
+import { Route as SettingsIndexRouteImport } from './routes/settings/index'
+import { Route as SettingsAccountRouteImport } from './routes/settings/account'
+import { Route as VerifyCodeRouteImport } from './routes/verify.$code'
+import { Route as AppCertificateTemplatesIndexRouteImport } from './routes/_app/certificate-templates/index'
+import { Route as AppCertificateTemplatesCreateRouteImport } from './routes/_app/certificate-templates/create'
+import { Route as AppCertificatesIndexRouteImport } from './routes/_app/certificates/index'
+import { Route as AppCertificatesCertificateIdRouteImport } from './routes/_app/certificates/$certificateId'
 import { Route as AppDesignsIndexRouteImport } from './routes/_app/designs/index'
+import { Route as AppDesignsDesignIdRouteImport } from './routes/_app/designs/$designId'
 import { Route as AppDesignsCreateRouteImport } from './routes/_app/designs/create'
+import { Route as SettingsWorkspaceGeneralRouteImport } from './routes/settings/workspace/general'
+import { Route as SettingsWorkspaceTeamRouteImport } from './routes/settings/workspace/team'
+import { Route as AppCertificateTemplatesTemplateIdEditRouteImport } from './routes/_app/certificate-templates/$templateId/edit'
+import { Route as AppCertificatesIssuanceIndexRouteImport } from './routes/_app/certificates/issuance/index'
+import { Route as SettingsWorkspaceIssuerBrandingRouteImport } from './routes/settings/workspace/issuer/branding'
+import { Route as AppCertificatesIssuanceIssuanceIdIndexRouteImport } from './routes/_app/certificates/issuance/$issuanceId/index'
+import { Route as AppCertificatesIssuanceIssuanceIdPreviewRouteImport } from './routes/_app/certificates/issuance/$issuanceId/preview'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -26,6 +43,26 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpRoute = SignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppAnalyticsRoute = AppAnalyticsRouteImport.update({
@@ -38,26 +75,57 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
-const AppCredentialTemplatesIndexRoute =
-  AppCredentialTemplatesIndexRouteImport.update({
-    id: '/credential-templates/',
-    path: '/credential-templates/',
-    getParentRoute: () => AppRoute,
-  } as any)
-const AppCredentialTemplatesCreateRoute =
-  AppCredentialTemplatesCreateRouteImport.update({
-    id: '/credential-templates/create',
-    path: '/credential-templates/create',
-    getParentRoute: () => AppRoute,
-  } as any)
-const AppCredentialsIssuanceRoute = AppCredentialsIssuanceRouteImport.update({
-  id: '/credentials/issuance',
-  path: '/credentials/issuance',
+const AppRecipientsRoute = AppRecipientsRouteImport.update({
+  id: '/recipients',
+  path: '/recipients',
   getParentRoute: () => AppRoute,
 } as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const SettingsAccountRoute = SettingsAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const VerifyCodeRoute = VerifyCodeRouteImport.update({
+  id: '/verify/$code',
+  path: '/verify/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppCertificateTemplatesIndexRoute =
+  AppCertificateTemplatesIndexRouteImport.update({
+    id: '/certificate-templates/',
+    path: '/certificate-templates/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppCertificateTemplatesCreateRoute =
+  AppCertificateTemplatesCreateRouteImport.update({
+    id: '/certificate-templates/create',
+    path: '/certificate-templates/create',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppCertificatesIndexRoute = AppCertificatesIndexRouteImport.update({
+  id: '/certificates/',
+  path: '/certificates/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCertificatesCertificateIdRoute =
+  AppCertificatesCertificateIdRouteImport.update({
+    id: '/certificates/$certificateId',
+    path: '/certificates/$certificateId',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppDesignsIndexRoute = AppDesignsIndexRouteImport.update({
   id: '/designs/',
   path: '/designs/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDesignsDesignIdRoute = AppDesignsDesignIdRouteImport.update({
+  id: '/designs/$designId',
+  path: '/designs/$designId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDesignsCreateRoute = AppDesignsCreateRouteImport.update({
@@ -65,76 +133,222 @@ const AppDesignsCreateRoute = AppDesignsCreateRouteImport.update({
   path: '/designs/create',
   getParentRoute: () => AppRoute,
 } as any)
+const SettingsWorkspaceGeneralRoute =
+  SettingsWorkspaceGeneralRouteImport.update({
+    id: '/workspace/general',
+    path: '/workspace/general',
+    getParentRoute: () => SettingsRoute,
+  } as any)
+const SettingsWorkspaceTeamRoute = SettingsWorkspaceTeamRouteImport.update({
+  id: '/workspace/team',
+  path: '/workspace/team',
+  getParentRoute: () => SettingsRoute,
+} as any)
+const AppCertificateTemplatesTemplateIdEditRoute =
+  AppCertificateTemplatesTemplateIdEditRouteImport.update({
+    id: '/certificate-templates/$templateId/edit',
+    path: '/certificate-templates/$templateId/edit',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppCertificatesIssuanceIndexRoute =
+  AppCertificatesIssuanceIndexRouteImport.update({
+    id: '/certificates/issuance/',
+    path: '/certificates/issuance/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const SettingsWorkspaceIssuerBrandingRoute =
+  SettingsWorkspaceIssuerBrandingRouteImport.update({
+    id: '/workspace/issuer/branding',
+    path: '/workspace/issuer/branding',
+    getParentRoute: () => SettingsRoute,
+  } as any)
+const AppCertificatesIssuanceIssuanceIdIndexRoute =
+  AppCertificatesIssuanceIssuanceIdIndexRouteImport.update({
+    id: '/certificates/issuance/$issuanceId/',
+    path: '/certificates/issuance/$issuanceId/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppCertificatesIssuanceIssuanceIdPreviewRoute =
+  AppCertificatesIssuanceIssuanceIdPreviewRouteImport.update({
+    id: '/certificates/issuance/$issuanceId/preview',
+    path: '/certificates/issuance/$issuanceId/preview',
+    getParentRoute: () => AppRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/onboarding': typeof OnboardingRoute
+  '/settings': typeof SettingsRouteWithChildren
+  '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
   '/analytics': typeof AppAnalyticsRoute
   '/dashboard': typeof AppDashboardRoute
-  '/credential-templates/create': typeof AppCredentialTemplatesCreateRoute
-  '/credentials/issuance': typeof AppCredentialsIssuanceRoute
+  '/recipients': typeof AppRecipientsRoute
+  '/settings/account': typeof SettingsAccountRoute
+  '/verify/$code': typeof VerifyCodeRoute
+  '/settings/': typeof SettingsIndexRoute
+  '/certificate-templates/create': typeof AppCertificateTemplatesCreateRoute
+  '/certificates/$certificateId': typeof AppCertificatesCertificateIdRoute
+  '/designs/$designId': typeof AppDesignsDesignIdRoute
   '/designs/create': typeof AppDesignsCreateRoute
-  '/credential-templates/': typeof AppCredentialTemplatesIndexRoute
+  '/settings/workspace/general': typeof SettingsWorkspaceGeneralRoute
+  '/settings/workspace/team': typeof SettingsWorkspaceTeamRoute
+  '/certificate-templates/': typeof AppCertificateTemplatesIndexRoute
+  '/certificates/': typeof AppCertificatesIndexRoute
   '/designs/': typeof AppDesignsIndexRoute
+  '/certificate-templates/$templateId/edit': typeof AppCertificateTemplatesTemplateIdEditRoute
+  '/settings/workspace/issuer/branding': typeof SettingsWorkspaceIssuerBrandingRoute
+  '/certificates/issuance/': typeof AppCertificatesIssuanceIndexRoute
+  '/certificates/issuance/$issuanceId/preview': typeof AppCertificatesIssuanceIssuanceIdPreviewRoute
+  '/certificates/issuance/$issuanceId/': typeof AppCertificatesIssuanceIssuanceIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/onboarding': typeof OnboardingRoute
+  '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
   '/analytics': typeof AppAnalyticsRoute
   '/dashboard': typeof AppDashboardRoute
-  '/credential-templates/create': typeof AppCredentialTemplatesCreateRoute
-  '/credentials/issuance': typeof AppCredentialsIssuanceRoute
+  '/recipients': typeof AppRecipientsRoute
+  '/settings/account': typeof SettingsAccountRoute
+  '/verify/$code': typeof VerifyCodeRoute
+  '/settings': typeof SettingsIndexRoute
+  '/certificate-templates/create': typeof AppCertificateTemplatesCreateRoute
+  '/certificates/$certificateId': typeof AppCertificatesCertificateIdRoute
+  '/designs/$designId': typeof AppDesignsDesignIdRoute
   '/designs/create': typeof AppDesignsCreateRoute
-  '/credential-templates': typeof AppCredentialTemplatesIndexRoute
+  '/settings/workspace/general': typeof SettingsWorkspaceGeneralRoute
+  '/settings/workspace/team': typeof SettingsWorkspaceTeamRoute
+  '/certificate-templates': typeof AppCertificateTemplatesIndexRoute
+  '/certificates': typeof AppCertificatesIndexRoute
   '/designs': typeof AppDesignsIndexRoute
+  '/certificate-templates/$templateId/edit': typeof AppCertificateTemplatesTemplateIdEditRoute
+  '/settings/workspace/issuer/branding': typeof SettingsWorkspaceIssuerBrandingRoute
+  '/certificates/issuance': typeof AppCertificatesIssuanceIndexRoute
+  '/certificates/issuance/$issuanceId/preview': typeof AppCertificatesIssuanceIssuanceIdPreviewRoute
+  '/certificates/issuance/$issuanceId': typeof AppCertificatesIssuanceIssuanceIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
+  '/onboarding': typeof OnboardingRoute
+  '/settings': typeof SettingsRouteWithChildren
+  '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
   '/_app/analytics': typeof AppAnalyticsRoute
   '/_app/dashboard': typeof AppDashboardRoute
-  '/_app/credential-templates/create': typeof AppCredentialTemplatesCreateRoute
-  '/_app/credentials/issuance': typeof AppCredentialsIssuanceRoute
+  '/_app/recipients': typeof AppRecipientsRoute
+  '/settings/account': typeof SettingsAccountRoute
+  '/verify/$code': typeof VerifyCodeRoute
+  '/settings/': typeof SettingsIndexRoute
+  '/_app/certificate-templates/create': typeof AppCertificateTemplatesCreateRoute
+  '/_app/certificates/$certificateId': typeof AppCertificatesCertificateIdRoute
+  '/_app/designs/$designId': typeof AppDesignsDesignIdRoute
   '/_app/designs/create': typeof AppDesignsCreateRoute
-  '/_app/credential-templates/': typeof AppCredentialTemplatesIndexRoute
+  '/settings/workspace/general': typeof SettingsWorkspaceGeneralRoute
+  '/settings/workspace/team': typeof SettingsWorkspaceTeamRoute
+  '/_app/certificate-templates/': typeof AppCertificateTemplatesIndexRoute
+  '/_app/certificates/': typeof AppCertificatesIndexRoute
   '/_app/designs/': typeof AppDesignsIndexRoute
+  '/_app/certificate-templates/$templateId/edit': typeof AppCertificateTemplatesTemplateIdEditRoute
+  '/settings/workspace/issuer/branding': typeof SettingsWorkspaceIssuerBrandingRoute
+  '/_app/certificates/issuance/': typeof AppCertificatesIssuanceIndexRoute
+  '/_app/certificates/issuance/$issuanceId/preview': typeof AppCertificatesIssuanceIssuanceIdPreviewRoute
+  '/_app/certificates/issuance/$issuanceId/': typeof AppCertificatesIssuanceIssuanceIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/onboarding'
+    | '/settings'
+    | '/sign-in'
+    | '/sign-up'
     | '/analytics'
     | '/dashboard'
-    | '/credential-templates/create'
-    | '/credentials/issuance'
+    | '/recipients'
+    | '/settings/account'
+    | '/verify/$code'
+    | '/settings/'
+    | '/certificate-templates/create'
+    | '/certificates/$certificateId'
+    | '/designs/$designId'
     | '/designs/create'
-    | '/credential-templates/'
+    | '/settings/workspace/general'
+    | '/settings/workspace/team'
+    | '/certificate-templates/'
+    | '/certificates/'
     | '/designs/'
+    | '/certificate-templates/$templateId/edit'
+    | '/settings/workspace/issuer/branding'
+    | '/certificates/issuance/'
+    | '/certificates/issuance/$issuanceId/preview'
+    | '/certificates/issuance/$issuanceId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/onboarding'
+    | '/sign-in'
+    | '/sign-up'
     | '/analytics'
     | '/dashboard'
-    | '/credential-templates/create'
-    | '/credentials/issuance'
+    | '/recipients'
+    | '/settings/account'
+    | '/verify/$code'
+    | '/settings'
+    | '/certificate-templates/create'
+    | '/certificates/$certificateId'
+    | '/designs/$designId'
     | '/designs/create'
-    | '/credential-templates'
+    | '/settings/workspace/general'
+    | '/settings/workspace/team'
+    | '/certificate-templates'
+    | '/certificates'
     | '/designs'
+    | '/certificate-templates/$templateId/edit'
+    | '/settings/workspace/issuer/branding'
+    | '/certificates/issuance'
+    | '/certificates/issuance/$issuanceId/preview'
+    | '/certificates/issuance/$issuanceId'
   id:
     | '__root__'
     | '/'
     | '/_app'
+    | '/onboarding'
+    | '/settings'
+    | '/sign-in'
+    | '/sign-up'
     | '/_app/analytics'
     | '/_app/dashboard'
-    | '/_app/credential-templates/create'
-    | '/_app/credentials/issuance'
+    | '/_app/recipients'
+    | '/settings/account'
+    | '/verify/$code'
+    | '/settings/'
+    | '/_app/certificate-templates/create'
+    | '/_app/certificates/$certificateId'
+    | '/_app/designs/$designId'
     | '/_app/designs/create'
-    | '/_app/credential-templates/'
+    | '/settings/workspace/general'
+    | '/settings/workspace/team'
+    | '/_app/certificate-templates/'
+    | '/_app/certificates/'
     | '/_app/designs/'
+    | '/_app/certificate-templates/$templateId/edit'
+    | '/settings/workspace/issuer/branding'
+    | '/_app/certificates/issuance/'
+    | '/_app/certificates/issuance/$issuanceId/preview'
+    | '/_app/certificates/issuance/$issuanceId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  OnboardingRoute: typeof OnboardingRoute
+  SettingsRoute: typeof SettingsRouteWithChildren
+  SignInRoute: typeof SignInRoute
+  SignUpRoute: typeof SignUpRoute
+  VerifyCodeRoute: typeof VerifyCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -153,6 +367,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-up': {
+      id: '/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof SignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/analytics': {
       id: '/_app/analytics'
       path: '/analytics'
@@ -167,25 +409,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/credential-templates/': {
-      id: '/_app/credential-templates/'
-      path: '/credential-templates'
-      fullPath: '/credential-templates/'
-      preLoaderRoute: typeof AppCredentialTemplatesIndexRouteImport
+    '/_app/recipients': {
+      id: '/_app/recipients'
+      path: '/recipients'
+      fullPath: '/recipients'
+      preLoaderRoute: typeof AppRecipientsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/credential-templates/create': {
-      id: '/_app/credential-templates/create'
-      path: '/credential-templates/create'
-      fullPath: '/credential-templates/create'
-      preLoaderRoute: typeof AppCredentialTemplatesCreateRouteImport
+    '/settings/': {
+      id: '/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/account': {
+      id: '/settings/account'
+      path: '/account'
+      fullPath: '/settings/account'
+      preLoaderRoute: typeof SettingsAccountRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/verify/$code': {
+      id: '/verify/$code'
+      path: '/verify/$code'
+      fullPath: '/verify/$code'
+      preLoaderRoute: typeof VerifyCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/certificate-templates/': {
+      id: '/_app/certificate-templates/'
+      path: '/certificate-templates'
+      fullPath: '/certificate-templates/'
+      preLoaderRoute: typeof AppCertificateTemplatesIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/credentials/issuance': {
-      id: '/_app/credentials/issuance'
-      path: '/credentials/issuance'
-      fullPath: '/credentials/issuance'
-      preLoaderRoute: typeof AppCredentialsIssuanceRouteImport
+    '/_app/certificate-templates/create': {
+      id: '/_app/certificate-templates/create'
+      path: '/certificate-templates/create'
+      fullPath: '/certificate-templates/create'
+      preLoaderRoute: typeof AppCertificateTemplatesCreateRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/certificates/': {
+      id: '/_app/certificates/'
+      path: '/certificates'
+      fullPath: '/certificates/'
+      preLoaderRoute: typeof AppCertificatesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/certificates/$certificateId': {
+      id: '/_app/certificates/$certificateId'
+      path: '/certificates/$certificateId'
+      fullPath: '/certificates/$certificateId'
+      preLoaderRoute: typeof AppCertificatesCertificateIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/designs/': {
@@ -195,11 +472,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDesignsIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/designs/$designId': {
+      id: '/_app/designs/$designId'
+      path: '/designs/$designId'
+      fullPath: '/designs/$designId'
+      preLoaderRoute: typeof AppDesignsDesignIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/designs/create': {
       id: '/_app/designs/create'
       path: '/designs/create'
       fullPath: '/designs/create'
       preLoaderRoute: typeof AppDesignsCreateRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/settings/workspace/general': {
+      id: '/settings/workspace/general'
+      path: '/workspace/general'
+      fullPath: '/settings/workspace/general'
+      preLoaderRoute: typeof SettingsWorkspaceGeneralRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/settings/workspace/team': {
+      id: '/settings/workspace/team'
+      path: '/workspace/team'
+      fullPath: '/settings/workspace/team'
+      preLoaderRoute: typeof SettingsWorkspaceTeamRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/_app/certificate-templates/$templateId/edit': {
+      id: '/_app/certificate-templates/$templateId/edit'
+      path: '/certificate-templates/$templateId/edit'
+      fullPath: '/certificate-templates/$templateId/edit'
+      preLoaderRoute: typeof AppCertificateTemplatesTemplateIdEditRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/certificates/issuance/': {
+      id: '/_app/certificates/issuance/'
+      path: '/certificates/issuance'
+      fullPath: '/certificates/issuance/'
+      preLoaderRoute: typeof AppCertificatesIssuanceIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/settings/workspace/issuer/branding': {
+      id: '/settings/workspace/issuer/branding'
+      path: '/workspace/issuer/branding'
+      fullPath: '/settings/workspace/issuer/branding'
+      preLoaderRoute: typeof SettingsWorkspaceIssuerBrandingRouteImport
+      parentRoute: typeof SettingsRoute
+    }
+    '/_app/certificates/issuance/$issuanceId/': {
+      id: '/_app/certificates/issuance/$issuanceId/'
+      path: '/certificates/issuance/$issuanceId'
+      fullPath: '/certificates/issuance/$issuanceId/'
+      preLoaderRoute: typeof AppCertificatesIssuanceIssuanceIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/certificates/issuance/$issuanceId/preview': {
+      id: '/_app/certificates/issuance/$issuanceId/preview'
+      path: '/certificates/issuance/$issuanceId/preview'
+      fullPath: '/certificates/issuance/$issuanceId/preview'
+      preLoaderRoute: typeof AppCertificatesIssuanceIssuanceIdPreviewRouteImport
       parentRoute: typeof AppRoute
     }
   }
@@ -208,28 +541,70 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAnalyticsRoute: typeof AppAnalyticsRoute
   AppDashboardRoute: typeof AppDashboardRoute
-  AppCredentialTemplatesCreateRoute: typeof AppCredentialTemplatesCreateRoute
-  AppCredentialsIssuanceRoute: typeof AppCredentialsIssuanceRoute
+  AppRecipientsRoute: typeof AppRecipientsRoute
+  AppCertificateTemplatesCreateRoute: typeof AppCertificateTemplatesCreateRoute
+  AppCertificatesCertificateIdRoute: typeof AppCertificatesCertificateIdRoute
+  AppDesignsDesignIdRoute: typeof AppDesignsDesignIdRoute
   AppDesignsCreateRoute: typeof AppDesignsCreateRoute
-  AppCredentialTemplatesIndexRoute: typeof AppCredentialTemplatesIndexRoute
+  AppCertificateTemplatesIndexRoute: typeof AppCertificateTemplatesIndexRoute
+  AppCertificatesIndexRoute: typeof AppCertificatesIndexRoute
   AppDesignsIndexRoute: typeof AppDesignsIndexRoute
+  AppCertificateTemplatesTemplateIdEditRoute: typeof AppCertificateTemplatesTemplateIdEditRoute
+  AppCertificatesIssuanceIndexRoute: typeof AppCertificatesIssuanceIndexRoute
+  AppCertificatesIssuanceIssuanceIdPreviewRoute: typeof AppCertificatesIssuanceIssuanceIdPreviewRoute
+  AppCertificatesIssuanceIssuanceIdIndexRoute: typeof AppCertificatesIssuanceIssuanceIdIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAnalyticsRoute: AppAnalyticsRoute,
   AppDashboardRoute: AppDashboardRoute,
-  AppCredentialTemplatesCreateRoute: AppCredentialTemplatesCreateRoute,
-  AppCredentialsIssuanceRoute: AppCredentialsIssuanceRoute,
+  AppRecipientsRoute: AppRecipientsRoute,
+  AppCertificateTemplatesCreateRoute: AppCertificateTemplatesCreateRoute,
+  AppCertificatesCertificateIdRoute: AppCertificatesCertificateIdRoute,
+  AppDesignsDesignIdRoute: AppDesignsDesignIdRoute,
   AppDesignsCreateRoute: AppDesignsCreateRoute,
-  AppCredentialTemplatesIndexRoute: AppCredentialTemplatesIndexRoute,
+  AppCertificateTemplatesIndexRoute: AppCertificateTemplatesIndexRoute,
+  AppCertificatesIndexRoute: AppCertificatesIndexRoute,
   AppDesignsIndexRoute: AppDesignsIndexRoute,
+  AppCertificateTemplatesTemplateIdEditRoute:
+    AppCertificateTemplatesTemplateIdEditRoute,
+  AppCertificatesIssuanceIndexRoute: AppCertificatesIssuanceIndexRoute,
+  AppCertificatesIssuanceIssuanceIdPreviewRoute:
+    AppCertificatesIssuanceIssuanceIdPreviewRoute,
+  AppCertificatesIssuanceIssuanceIdIndexRoute:
+    AppCertificatesIssuanceIssuanceIdIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
+interface SettingsRouteChildren {
+  SettingsAccountRoute: typeof SettingsAccountRoute
+  SettingsIndexRoute: typeof SettingsIndexRoute
+  SettingsWorkspaceGeneralRoute: typeof SettingsWorkspaceGeneralRoute
+  SettingsWorkspaceTeamRoute: typeof SettingsWorkspaceTeamRoute
+  SettingsWorkspaceIssuerBrandingRoute: typeof SettingsWorkspaceIssuerBrandingRoute
+}
+
+const SettingsRouteChildren: SettingsRouteChildren = {
+  SettingsAccountRoute: SettingsAccountRoute,
+  SettingsIndexRoute: SettingsIndexRoute,
+  SettingsWorkspaceGeneralRoute: SettingsWorkspaceGeneralRoute,
+  SettingsWorkspaceTeamRoute: SettingsWorkspaceTeamRoute,
+  SettingsWorkspaceIssuerBrandingRoute: SettingsWorkspaceIssuerBrandingRoute,
+}
+
+const SettingsRouteWithChildren = SettingsRoute._addFileChildren(
+  SettingsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  OnboardingRoute: OnboardingRoute,
+  SettingsRoute: SettingsRouteWithChildren,
+  SignInRoute: SignInRoute,
+  SignUpRoute: SignUpRoute,
+  VerifyCodeRoute: VerifyCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -31,43 +31,47 @@ const METRICS: Metric[] = [
 
 export function ValueDelivered() {
 	return (
-		<section className="flex flex-col gap-3">
-			<h2 className="text-lg font-semibold">Value Delivered</h2>
-			<Carousel opts={{ align: "start" }}>
-				<CarouselContent className="py-1">
-					{METRICS.map((m) => (
-						<CarouselItem key={m.label} className="basis-full sm:basis-1/2 lg:basis-1/4">
-							<Tooltip>
-								<TooltipTrigger render={<Card className="gap-0 rounded-xl py-0" />}>
-									<CardContent className="flex flex-col gap-3 px-5 py-6 text-left">
-										<span className="flex items-center gap-2 font-mono text-xs font-medium tracking-wide uppercase">
-											<span className={cn("[&_svg]:size-4", m.iconClass)}>{m.icon}</span>
-											{m.label}
+		<Carousel opts={{ align: "start" }} className="flex flex-col gap-3" aria-labelledby="value-delivered-heading">
+			<div className="flex items-center justify-between">
+				<h2 id="value-delivered-heading" className="text-lg font-semibold">
+					Value Delivered
+				</h2>
+				<div className="flex gap-2">
+					<CarouselPrevious className="static translate-y-0" />
+					<CarouselNext className="static translate-y-0" />
+				</div>
+			</div>
+			<CarouselContent className="py-1">
+				{METRICS.map((m) => (
+					<CarouselItem key={m.label} className="basis-full sm:basis-1/2 lg:basis-1/4">
+						<Tooltip>
+							<TooltipTrigger render={<Card className="h-full gap-0 rounded-xl py-0" />}>
+								<CardContent className="flex flex-col gap-3 px-5 py-6 text-left">
+									<span className="flex items-center gap-2 font-mono text-xs font-medium tracking-wide uppercase">
+										<span className={cn("[&_svg]:size-4", m.iconClass)}>{m.icon}</span>
+										{m.label}
+									</span>
+									{m.locked ? (
+										<span className="text-sm">
+											<a href="#" className="text-primary">Add links</a> to your website and event
 										</span>
-										{m.locked ? (
-											<span className="text-sm">
-												<a href="#" className="text-primary">Add links</a> to your website and event
-											</span>
-										) : (
-											<span className="flex items-baseline gap-2">
-												<span className={cn("text-2xl font-semibold", m.valueClass)}>{m.value}</span>
-												<span className="font-mono text-xs text-muted-foreground">{m.unit}</span>
-											</span>
-										)}
-									</CardContent>
-								</TooltipTrigger>
-								{m.locked && (
-									<TooltipContent>
-										<a href="#" className="underline">Upgrade</a> to unlock the feature.
-									</TooltipContent>
-								)}
-							</Tooltip>
-						</CarouselItem>
-					))}
-				</CarouselContent>
-				<CarouselPrevious className="-left-3 bg-background shadow-sm" />
-				<CarouselNext className="-right-3 bg-background shadow-sm" />
-			</Carousel>
-		</section>
+									) : (
+										<span className="flex items-baseline gap-2">
+											<span className={cn("text-2xl font-semibold", m.valueClass)}>{m.value}</span>
+											<span className="font-mono text-xs text-muted-foreground">{m.unit}</span>
+										</span>
+									)}
+								</CardContent>
+							</TooltipTrigger>
+							{m.locked && (
+								<TooltipContent>
+									<a href="#" className="underline">Upgrade</a> to unlock the feature.
+								</TooltipContent>
+							)}
+						</Tooltip>
+					</CarouselItem>
+				))}
+			</CarouselContent>
+		</Carousel>
 	);
 }

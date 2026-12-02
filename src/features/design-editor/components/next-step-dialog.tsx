@@ -17,17 +17,17 @@ export function NextStepDialog({ open, onOpenChange }: { open: boolean; onOpenCh
 					<div className="flex flex-col items-start justify-center gap-4 p-10 py-16">
 						<Badge variant="outline">Next Step</Badge>
 						<DialogTitle className="text-2xl font-semibold">
-							Create a <span className="rounded bg-primary/15 px-1">Credential Template</span> now!
+							Create a <span className="rounded bg-primary/15 px-1">Certificate Template</span> now!
 						</DialogTitle>
 						<DialogDescription className="text-base leading-relaxed text-foreground/80">
 							Let's turn your design into a{" "}
 							<strong className="text-foreground">
-								complete credential by creating a Credential Template
+								complete certificate by creating a Certificate Template
 							</strong>{" "}
 							— a reusable setup that includes name, description, and other details.
 						</DialogDescription>
 						<div className="flex gap-2">
-							<Button render={<Link to="/credential-templates/create" />}>Create Credential Template</Button>
+							<Button render={<Link to="/certificate-templates/create" />}>Create Certificate Template</Button>
 							<Button variant="outline" render={<Link to="/designs" />}>
 								Not Now
 							</Button>

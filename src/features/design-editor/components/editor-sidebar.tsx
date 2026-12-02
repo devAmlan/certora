@@ -1,25 +1,35 @@
 import {
 	BracketsIcon,
-	ChevronLeftIcon,
-	FilterIcon,
 	ImageIcon,
 	LayersIcon,
 	LayoutTemplateIcon,
 	type LucideIcon,
-	PlusIcon,
 	QrCodeIcon,
 	ShapesIcon,
 	TypeIcon,
 } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { CERTIFICATE_TEMPLATES } from "@/lib/certificate-templates";
+import type { Attribute } from "@/features/design-editor/attributes";
+import { AttributesPanel } from "@/features/design-editor/components/attributes-panel";
+import { ElementsPanel } from "@/features/design-editor/components/elements-panel";
+import { LayersPanel } from "@/features/design-editor/components/layers-panel";
+import { QrCodesPanel } from "@/features/design-editor/components/qr-codes-panel";
+import type { ElementAsset } from "@/features/design-editor/element-catalog";
+import { TemplatesPanel } from "@/features/design-editor/components/templates-panel";
+import { TextPanel } from "@/features/design-editor/components/text-panel";
+import { UploadsPanel } from "@/features/design-editor/components/uploads-panel";
+import type { EditorDocument } from "@/features/design-editor/design-document";
+import type {
+	EditorAction,
+	EditorElement,
+	QrSource,
+	TextSpec,
+	Upload,
+} from "@/features/design-editor/editor-store";
 import { cn } from "@/lib/utils";
+import type { Orientation } from "@/shared/design-document";
 
-export type Orientation = "landscape" | "portrait";
-
-const TOOLS: { id: string; label: string; icon: LucideIcon }[] = [
+const TOOLS = [
 	{ id: "templates", label: "Templates", icon: LayoutTemplateIcon },
 	{ id: "uploads", label: "Uploads", icon: ImageIcon },
 	{ id: "elements", label: "Elements", icon: ShapesIcon },
@@ -27,72 +37,46 @@ const TOOLS: { id: string; label: string; icon: LucideIcon }[] = [
 	{ id: "attributes", label: "Attributes", icon: BracketsIcon },
 	{ id: "qr", label: "QR Codes", icon: QrCodeIcon },
 	{ id: "layers", label: "Layers", icon: LayersIcon },
-];
+] as const satisfies readonly { id: string; label: string; icon: LucideIcon }[];
 
-function TemplatesPanel({
-	orientation,
-	onOrientationChange,
-}: {
+type ToolId = (typeof TOOLS)[number]["id"];
+
+type EditorSidebarProps = {
+	uploads: readonly Upload[];
+	usedUploadIds: ReadonlySet<string>;
+	onUpload: (upload: Upload) => void;
+	onUseUpload: (upload: Upload) => void;
+	onAddText: (specs: readonly TextSpec[]) => void;
+	customAttributes: readonly Attribute[];
+	onUseAttribute: (attribute: Attribute) => void;
+	onCreateAttribute: (attribute: Attribute) => void;
+	elements: readonly EditorElement[];
+	selectedId: string | null;
+	dispatch: (action: EditorAction) => void;
+	onAddElement: (item: ElementAsset) => void;
+	onAddQr: (source: QrSource, value: string) => void;
 	orientation: Orientation;
-	onOrientationChange: (o: Orientation) => void;
-}) {
-	return (
-		<>
-			<div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-				<Button variant="ghost" size="icon-sm" aria-label="Back to categories">
-					<ChevronLeftIcon />
-				</Button>
-				<span className="font-medium">Certificates</span>
-			</div>
-			<Tabs value={orientation} onValueChange={(v) => onOrientationChange(v as Orientation)}>
-				<TabsList variant="line" className="w-full shrink-0 border-b">
-					<TabsTrigger value="landscape">Landscape</TabsTrigger>
-					<TabsTrigger value="portrait">Portrait</TabsTrigger>
-				</TabsList>
-			</Tabs>
-			<div className="flex shrink-0 items-center gap-2 p-3">
-				<Button variant="outline">
-					<FilterIcon /> Category
-				</Button>
-				<Button variant="outline" size="icon" aria-label="Add filter">
-					<PlusIcon />
-				</Button>
-				<Button variant="ghost" className="ml-auto text-muted-foreground">
-					Clear
-				</Button>
-			</div>
-			<div className="min-h-0 flex-1 overflow-y-auto">
-				<div className="grid grid-cols-2 gap-3 p-3 pt-0">
-					<button
-						type="button"
-						aria-label="Start with a blank certificate"
-						className="flex aspect-[4/3] items-center justify-center rounded-lg border bg-muted/30 text-muted-foreground hover:bg-muted/50"
-					>
-						<PlusIcon />
-					</button>
-					{CERTIFICATE_TEMPLATES.map((t) => (
-						<button
-							key={t.id}
-							type="button"
-							aria-label={`Use template ${t.id}`}
-							className="aspect-[4/3] rounded-lg border bg-muted/30 hover:bg-muted/50"
-						/>
-					))}
-				</div>
-			</div>
-		</>
-	);
-}
+	onApplyTemplate: (document: EditorDocument) => void;
+};
 
 export function EditorSidebar({
+	uploads,
+	usedUploadIds,
+	onUpload,
+	onUseUpload,
+	onAddText,
+	customAttributes,
+	onUseAttribute,
+	onCreateAttribute,
+	elements,
+	selectedId,
+	dispatch,
+	onAddElement,
+	onAddQr,
 	orientation,
-	onOrientationChange,
-}: {
-	orientation: Orientation;
-	onOrientationChange: (o: Orientation) => void;
-}) {
-	const [tool, setTool] = useState("templates");
-	const active = TOOLS.find((t) => t.id === tool);
+	onApplyTemplate,
+}: EditorSidebarProps) {
+	const [tool, setTool] = useState<ToolId>("templates");
 
 	return (
 		<div className="flex min-h-0 shrink-0 border-r">
@@ -114,13 +98,32 @@ export function EditorSidebar({
 			</nav>
 			<div className="flex min-h-0 w-72 flex-col">
 				{tool === "templates" ? (
-					<TemplatesPanel orientation={orientation} onOrientationChange={onOrientationChange} />
+					<TemplatesPanel
+						orientation={orientation}
+						hasContent={elements.length > 0}
+						onApply={onApplyTemplate}
+					/>
+				) : tool === "uploads" ? (
+					<UploadsPanel
+						uploads={uploads}
+						usedUploadIds={usedUploadIds}
+						onUpload={onUpload}
+						onUse={onUseUpload}
+					/>
+				) : tool === "elements" ? (
+					<ElementsPanel onAdd={onAddElement} />
+				) : tool === "text" ? (
+					<TextPanel onAdd={onAddText} />
+				) : tool === "attributes" ? (
+					<AttributesPanel
+						customAttributes={customAttributes}
+						onUse={onUseAttribute}
+						onCreate={onCreateAttribute}
+					/>
+				) : tool === "qr" ? (
+					<QrCodesPanel onAdd={onAddQr} />
 				) : (
-					<>
-						<div className="flex h-14 shrink-0 items-center border-b px-4 font-medium">{active?.label}</div>
-						{/* ponytail: only the Templates panel is built so far */}
-						<p className="p-4 text-sm text-muted-foreground">Coming soon.</p>
-					</>
+					<LayersPanel elements={elements} selectedId={selectedId} dispatch={dispatch} />
 				)}
 			</div>
 		</div>
