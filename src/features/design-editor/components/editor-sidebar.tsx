@@ -29,7 +29,10 @@ import type {
 import { cn } from "@/lib/utils";
 import type { Orientation } from "@/shared/design-document";
 
-const TOOLS = [
+/** QR codes are hidden for now; designs that already have one still show and edit it */
+const IS_QR_ENABLED = false;
+
+const ALL_TOOLS = [
 	{ id: "templates", label: "Templates", icon: LayoutTemplateIcon },
 	{ id: "uploads", label: "Uploads", icon: ImageIcon },
 	{ id: "elements", label: "Elements", icon: ShapesIcon },
@@ -39,10 +42,11 @@ const TOOLS = [
 	{ id: "layers", label: "Layers", icon: LayersIcon },
 ] as const satisfies readonly { id: string; label: string; icon: LucideIcon }[];
 
-type ToolId = (typeof TOOLS)[number]["id"];
+type ToolId = (typeof ALL_TOOLS)[number]["id"];
+
+const TOOLS = ALL_TOOLS.filter((t) => IS_QR_ENABLED || t.id !== "qr");
 
 type EditorSidebarProps = {
-	uploads: readonly Upload[];
 	usedUploadIds: ReadonlySet<string>;
 	onUpload: (upload: Upload) => void;
 	onUseUpload: (upload: Upload) => void;
@@ -60,7 +64,6 @@ type EditorSidebarProps = {
 };
 
 export function EditorSidebar({
-	uploads,
 	usedUploadIds,
 	onUpload,
 	onUseUpload,
@@ -105,7 +108,6 @@ export function EditorSidebar({
 					/>
 				) : tool === "uploads" ? (
 					<UploadsPanel
-						uploads={uploads}
 						usedUploadIds={usedUploadIds}
 						onUpload={onUpload}
 						onUse={onUseUpload}

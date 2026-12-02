@@ -152,7 +152,7 @@ src/
 
 - Add components with the CLI: `pnpm dlx shadcn@latest add <component>`. Don't hand-write copies of primitives.
 - `components/ui/*` is vendored code: **don't restyle ad hoc**. Customize via variants/tokens; wrap in `components/shared` when app behavior is needed.
-- Check `components/ui` before building any new primitive (button, dialog, select, tabs, tooltip, popover, form, sonner toast, etc.).
+- Check `components/ui` before building any new primitive (button, dialog, select, tabs, tooltip, popover, form, etc.). Toasts: `toast` from `@/lib/toast` (our own, rendered by `components/shared/toaster.tsx`); not sonner.
 - **Never use native browser pickers/controls** whose UI the browser draws: no `<input type="date" | "time" | "datetime-local" | "month" | "color">`, no native `<select>`. Use shadcn equivalents — dates via `DatePicker` (`@/components/shared/date-picker`, built on `Calendar` + `Popover`), choices via `Select`/`DropdownMenu`. Plain text inputs use shadcn `Input`.
 - Use icons from `lucide-react` only.
 - Forms: shadcn `Form` / field components + `react-hook-form` + zod resolver. One zod schema shared by client validation and server handler.
@@ -192,7 +192,7 @@ src/
 
 ## Error handling, logging, security
 
-- Use error boundaries (route-level `errorComponent` + a root boundary). User-facing errors: toast (sonner) for recoverable, inline for form fields.
+- Use error boundaries (route-level `errorComponent` + a root boundary). User-facing errors: toast (`@/lib/toast`) for recoverable, inline for form fields.
 - No `console.log` in committed code. Use a small logger wrapper if logging is needed.
 - No secrets in the repo, `.env` is gitignored; commit `.env.example`.
 - Never store tokens in `localStorage`; prefer httpOnly cookies.

@@ -3,7 +3,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import confetti from "canvas-confetti";
 import { ArrowLeftIcon, PlusIcon, SearchXIcon } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,11 +14,12 @@ import {
 	BLANK_EDITOR_DOCUMENT,
 	type EditorDocument,
 	fromDesignDocument,
-	hasSessionUploads,
 	toDesignDocument,
 } from "@/features/design-editor/design-document";
-import { useCreateDesign } from "@/features/designs/api/design-mutations";
 import { designListQueryOptions } from "@/features/designs/api/design-queries";
+import { DesignCreateOnEdit } from "@/features/designs/components/design-create-on-edit";
+import type { CreatedBy } from "@/features/designs/hooks/use-create-on-first-change";
+import type { Design } from "@/features/designs/schemas";
 import { DEFAULT_NAME_SEARCH_PARAMS, nextDefaultDesignName } from "@/features/designs/default-name";
 import { useSession } from "@/hooks/use-session";
 import { isApiError } from "@/lib/api-client";
@@ -41,9 +42,6 @@ export const Route = createFileRoute("/_app/designs/create")({
 	},
 	component: CreateDesignPage,
 });
-
-const UPLOADS_NOT_KEPT =
-	"Images you uploaded are only kept in this browser session until image uploads are supported.";
 
 function celebrate() {
 	toast.success("Design template created");
@@ -92,47 +90,33 @@ type NewDesignProps = { initialDocument: EditorDocument; initialName: string };
 function NewDesign({ initialDocument, initialName }: NewDesignProps) {
 	const { activeWorkspace } = useSession();
 	const navigate = useNavigate();
-	const createDesign = useCreateDesign(activeWorkspace.id);
 	const [name, setName] = useState(initialName);
 	// read once: the editor owns the document from here on
 	const [startingDocument] = useState(initialDocument);
 
-	function handleCreate(document: EditorDocument) {
-		createDesign.mutate(
-			{ name: name.trim(), kind: "certificate", document: toDesignDocument(document) },
-			{
-				onSuccess: (design) => {
-					celebrate();
-					if (hasSessionUploads(document.elements)) toast.warning(UPLOADS_NOT_KEPT);
-					void navigate({
-						to: "/designs/$designId",
-						params: { designId: design.id },
-						search: { created: true },
-						replace: true,
-					});
-				},
-				onError: (error) => {
-					toast.error(
-						isApiError(error) ? error.message : "Couldn't create the design. Please try again.",
-					);
-				},
-			},
-		);
+	/** created by the button: celebrate and suggest next steps; by editing: just carry on */
+	function handleCreated(design: Design, createdBy: CreatedBy) {
+		if (createdBy === "button") celebrate();
+		void navigate({
+			to: "/designs/$designId",
+			params: { designId: design.id },
+			search: createdBy === "button" ? { created: true } : {},
+			replace: true,
+		});
 	}
 
 	return (
 		<DesignEditor
 			initialDocument={startingDocument}
 			renderHeader={(document) => (
-				<DesignEditorHeader
-					title="New Design Template"
-					name={name}
-					onNameChange={setName}
-					saveLabel="Create Design Template"
-					savingLabel="Creating…"
-					isSaving={createDesign.isPending}
-					onSave={() => handleCreate(document)}
-				/>
+				<DesignEditorHeader title="New Design Template" name={name} onNameChange={setName}>
+					<DesignCreateOnEdit
+						workspaceId={activeWorkspace.id}
+						name={name}
+						document={toDesignDocument(document)}
+						onCreated={handleCreated}
+					/>
+				</DesignEditorHeader>
 			)}
 		/>
 	);

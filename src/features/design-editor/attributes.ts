@@ -1,3 +1,5 @@
+import { CalendarIcon, type LucideIcon, MailIcon, TypeIcon } from "lucide-react";
+
 /** a dynamic value a design can show; the placeholder is the text written on the canvas */
 export type Attribute = {
 	placeholder: string;
@@ -10,6 +12,12 @@ export type Attribute = {
 	scope: "certificate" | "fixed";
 	/** value used in the preview */
 	sample: () => string;
+};
+
+export const ATTRIBUTE_TYPE_ICON: Record<Attribute["type"], LucideIcon> = {
+	text: TypeIcon,
+	date: CalendarIcon,
+	email: MailIcon,
 };
 
 export const ATTRIBUTE_GROUPS = ["Recipient", "Certificate", "Issuer", "Certificate Template", "Custom"] as const;

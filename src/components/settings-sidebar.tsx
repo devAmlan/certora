@@ -1,9 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import {
 	BracesIcon,
-	Building2Icon,
 	// CodeIcon,
-	CreditCardIcon,
 	DownloadIcon,
 	// FileClockIcon,
 	// LandmarkIcon,
@@ -12,6 +10,7 @@ import {
 	// TypeIcon,
 	UserIcon,
 	UsersIcon,
+	ShieldCheckIcon,
 	ChevronLeftIcon,
 	Paintbrush
 } from "lucide-react";
@@ -26,13 +25,13 @@ import {
 	SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-// ponytail: only Account, Workspace › General, Team Members and Issuer › Branding are built; the rest render as "#" until their pages exist
+// ponytail: only Account, Export History, Workspace › General, Team Members, Roles & Permissions and Issuer › Branding are built; the rest render as "#" until their pages exist
 const groups: NavGroup[] = [
 	{
 		label: "User",
 		items: [
 			{ title: "Account", to: "/settings/account", icon: <UserIcon /> },
-			{ title: "Export History", icon: <DownloadIcon />, badge: "Coming soon", isDisabled: true },
+			{ title: "Export History", to: "/settings/export-history", icon: <DownloadIcon /> },
 		],
 	},
 	{
@@ -54,14 +53,8 @@ const groups: NavGroup[] = [
 			// { title: "Email Settings", icon: <MailIcon /> 
 			{ title: "Attributes", icon: <BracesIcon /> },
 			// { title: "Custom Fonts", icon: <TypeIcon /> },
-			{ title: "Team Members", to: "/settings/workspace/team", icon: <UsersIcon /> }
-		],
-	},
-	{
-		label: "Organization",
-		items: [
-			{ title: "General", icon: <Building2Icon /> },
-			{ title: "Billing", icon: <CreditCardIcon /> },
+			{ title: "Team Members", to: "/settings/workspace/team", icon: <UsersIcon /> },
+			{ title: "Roles & Permissions", to: "/settings/workspace/permissions", icon: <ShieldCheckIcon /> }
 		],
 	},
 ];

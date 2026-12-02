@@ -7,6 +7,8 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { Attribute } from "@/features/design-editor/attributes";
+import { AttributePicker } from "@/features/design-editor/components/attribute-picker";
 import { CanvasText } from "@/features/design-editor/components/canvas-text";
 import { QrCodeImage } from "@/features/design-editor/components/qr-code-image";
 import {
@@ -46,12 +48,27 @@ type Drag =
 	  }
 	| { kind: "rotate"; centerX: number; centerY: number };
 
+/** the caret of the last text edit, kept only while the text is unchanged */
+type Caret = { text: string; start: number; end: number };
+
+/** a partial selection is replaced; otherwise (no caret, whole text selected) the placeholder is appended */
+function withPlaceholder(text: string, placeholder: string, caret: Caret | null): string {
+	const isWholeText = caret !== null && caret.start === 0 && caret.end === text.length;
+	if (caret && caret.text === text && !isWholeText) {
+		return text.slice(0, caret.start) + placeholder + text.slice(caret.end);
+	}
+	const separator = text === "" || /\s$/.test(text) ? "" : " ";
+	return `${text}${separator}${placeholder}`;
+}
+
 type CanvasElementProps = {
 	element: EditorElement;
 	pageWidth: number;
 	pageRef: RefObject<HTMLDivElement | null>;
 	isSelected: boolean;
 	isEditing: boolean;
+	/** attributes the text toolbar can insert */
+	attributes: readonly Attribute[];
 	dispatch: (action: EditorAction) => void;
 };
 
@@ -61,10 +78,12 @@ export function CanvasElement({
 	pageRef,
 	isSelected,
 	isEditing,
+	attributes,
 	dispatch,
 }: CanvasElementProps) {
 	const boxRef = useRef<HTMLDivElement>(null);
 	const dragRef = useRef<Drag | null>(null);
+	const caretRef = useRef<Caret | null>(null);
 	const u = pageUnit(pageWidth);
 	const label = `${element.kind === "text" ? "Text" : element.kind === "qr" ? "" : "Image"} ${elementName(element)}`.trim();
 	const fixedHeight = elementHeight(element);
@@ -77,6 +96,12 @@ export function CanvasElement({
 
 	function update(patch: ElementPatch) {
 		dispatch({ type: "update", id: element.id, patch });
+	}
+
+	function insertAttribute(attribute: Attribute) {
+		if (element.kind !== "text") return;
+		update({ text: withPlaceholder(element.text, attribute.placeholder, caretRef.current) });
+		caretRef.current = null;
 	}
 
 	function startDrag(e: PointerEvent<HTMLElement>, drag: Drag) {
@@ -229,7 +254,15 @@ export function CanvasElement({
 				) : element.kind === "qr" ? (
 					<QrCodeImage element={element} />
 				) : (
-					<CanvasText element={element} isEditing={isEditing} u={u} dispatch={dispatch} />
+					<CanvasText
+						element={element}
+						isEditing={isEditing}
+						u={u}
+						dispatch={dispatch}
+						onCaretLeave={(start, end) => {
+							caretRef.current = { text: element.text, start, end };
+						}}
+					/>
 				)}
 				{isSelected &&
 					!isEditing &&
@@ -247,64 +280,65 @@ export function CanvasElement({
 						/>
 					))}
 			</div>
+			{isSelected && !isLocked && (
+				<div className="pointer-events-auto absolute bottom-full left-1/2 mb-4 flex -translate-x-1/2 gap-0.5 rounded-lg border bg-popover p-1 shadow-md">
+					{element.kind === "text" && <AttributePicker attributes={attributes} onPick={insertAttribute} />}
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						aria-label="Duplicate"
+						onClick={() => dispatch({ type: "duplicate", id: element.id })}
+					>
+						<CopyPlusIcon />
+					</Button>
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						aria-label="Delete"
+						onClick={() => dispatch({ type: "remove", id: element.id })}
+					>
+						<Trash2Icon />
+					</Button>
+					<DropdownMenu>
+						<DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="More options" />}>
+							<EllipsisIcon />
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="start" className="w-auto">
+							<DropdownMenuItem
+								onClick={() => dispatch({ type: "reorder", id: element.id, direction: "forward" })}
+							>
+								Bring forward
+							</DropdownMenuItem>
+							<DropdownMenuItem
+								onClick={() => dispatch({ type: "reorder", id: element.id, direction: "backward" })}
+							>
+								Send backward
+							</DropdownMenuItem>
+						</DropdownMenuContent>
+					</DropdownMenu>
+				</div>
+			)}
 			{isSelected && !isEditing && !isLocked && (
-				<>
-					<div className="pointer-events-auto absolute bottom-full left-1/2 mb-4 flex -translate-x-1/2 gap-0.5 rounded-lg border bg-popover p-1 shadow-md">
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							aria-label="Duplicate"
-							onClick={() => dispatch({ type: "duplicate", id: element.id })}
-						>
-							<CopyPlusIcon />
-						</Button>
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							aria-label="Delete"
-							onClick={() => dispatch({ type: "remove", id: element.id })}
-						>
-							<Trash2Icon />
-						</Button>
-						<DropdownMenu>
-							<DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label="More options" />}>
-								<EllipsisIcon />
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="start" className="w-auto">
-								<DropdownMenuItem
-									onClick={() => dispatch({ type: "reorder", id: element.id, direction: "forward" })}
-								>
-									Bring forward
-								</DropdownMenuItem>
-								<DropdownMenuItem
-									onClick={() => dispatch({ type: "reorder", id: element.id, direction: "backward" })}
-								>
-									Send backward
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
-					</div>
-					<div className="pointer-events-auto absolute top-full left-1/2 mt-4 flex -translate-x-1/2 gap-2">
-						<button
-							type="button"
-							aria-label="Rotate (hold Shift to snap)"
-							onPointerDown={startRotate}
-							{...dragHandlers}
-							className="flex size-7 cursor-grab touch-none items-center justify-center rounded-full border bg-background shadow-sm [&_svg]:size-3.5"
-						>
-							<RotateCwIcon />
-						</button>
-						<button
-							type="button"
-							aria-label="Move"
-							onPointerDown={startMove}
-							{...dragHandlers}
-							className="flex size-7 cursor-move touch-none items-center justify-center rounded-full border bg-background shadow-sm [&_svg]:size-3.5"
-						>
-							<MoveIcon />
-						</button>
-					</div>
-				</>
+				<div className="pointer-events-auto absolute top-full left-1/2 mt-4 flex -translate-x-1/2 gap-2">
+					<button
+						type="button"
+						aria-label="Rotate (hold Shift to snap)"
+						onPointerDown={startRotate}
+						{...dragHandlers}
+						className="flex size-7 cursor-grab touch-none items-center justify-center rounded-full border bg-background shadow-sm [&_svg]:size-3.5"
+					>
+						<RotateCwIcon />
+					</button>
+					<button
+						type="button"
+						aria-label="Move"
+						onPointerDown={startMove}
+						{...dragHandlers}
+						className="flex size-7 cursor-move touch-none items-center justify-center rounded-full border bg-background shadow-sm [&_svg]:size-3.5"
+					>
+						<MoveIcon />
+					</button>
+				</div>
 			)}
 		</div>
 	);

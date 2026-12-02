@@ -1,6 +1,6 @@
 import { ImageUpIcon, LoaderCircleIcon } from "lucide-react";
 import { type DragEvent, useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
 import { IMAGE_ACCEPT, type ImageFile, readImageFile } from "@/lib/read-image-file";
 import { cn } from "@/lib/utils";

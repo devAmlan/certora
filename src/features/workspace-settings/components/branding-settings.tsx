@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { SettingsSection } from "@/components/shared/settings-section";
 import { Button } from "@/components/ui/button";
 import { DEFAULT_BRAND_COLOR } from "@/features/workspace-settings/brand-colors";

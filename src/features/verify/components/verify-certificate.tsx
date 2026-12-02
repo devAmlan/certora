@@ -9,7 +9,7 @@ import {
 	TriangleAlertIcon,
 } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { CertificateImage } from "@/components/shared/certificate-image";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

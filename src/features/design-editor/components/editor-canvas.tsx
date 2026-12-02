@@ -1,12 +1,19 @@
-import { EyeIcon, GemIcon, ImageIcon, InfoIcon, LockIcon, Redo2Icon, Undo2Icon } from "lucide-react";
+import { EyeIcon, ImageIcon, InfoIcon, LockIcon, Redo2Icon, Undo2Icon } from "lucide-react";
 import { useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { BUILT_IN_ATTRIBUTES } from "@/features/design-editor/attributes";
+import { BackgroundImageDialog } from "@/features/design-editor/components/background-image-dialog";
 import { CanvasElement } from "@/features/design-editor/components/canvas-element";
 import { PreviewDialog } from "@/features/design-editor/components/preview-dialog";
-import type { EditorAction, EditorState, PageSize } from "@/features/design-editor/editor-store";
+import {
+	backgroundOf,
+	type EditorAction,
+	type EditorState,
+	type PageSize,
+} from "@/features/design-editor/editor-store";
 import type { Orientation } from "@/shared/design-document";
 
 export type PaperSize = "a4" | "letter";
@@ -22,6 +29,10 @@ export function EditorCanvas({
 	page,
 	state,
 	dispatch,
+	canUndo,
+	canRedo,
+	onUndo,
+	onRedo,
 }: {
 	orientation: Orientation;
 	paper: PaperSize;
@@ -31,28 +42,52 @@ export function EditorCanvas({
 	page: PageSize;
 	state: EditorState;
 	dispatch: (action: EditorAction) => void;
+	canUndo: boolean;
+	canRedo: boolean;
+	onUndo: () => void;
+	onRedo: () => void;
 }) {
 	const pageRef = useRef<HTMLDivElement>(null);
+	const attributes = [...BUILT_IN_ATTRIBUTES, ...state.customAttributes];
 	const ratio = orientation === "landscape" ? RATIOS[paper] : 1 / RATIOS[paper];
 	// 100% zoom = fit the canvas width (landscape) or the same height (portrait)
+	const background = backgroundOf(state.elements, page);
 	const width = `${orientation === "landscape" ? zoom : zoom / RATIOS[paper] ** 2}%`;
 
 	return (
 		<div className="flex min-w-0 flex-1 flex-col">
 			<div className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-				<Button variant="ghost">
-					<ImageIcon /> Add Background Image
-				</Button>
-				<Button variant="ghost" size="icon-sm" aria-label="Undo" disabled>
-					<Undo2Icon />
-				</Button>
-				<Button variant="ghost" size="icon-sm" aria-label="Redo" disabled>
-					<Redo2Icon />
-				</Button>
+				<BackgroundImageDialog
+					page={page}
+					currentUploadId={background?.uploadId}
+					onPick={(upload) => dispatch({ type: "setBackground", upload, page })}
+					trigger={
+						<Button variant="ghost">
+							<ImageIcon /> {background ? "Change Background Image" : "Add Background Image"}
+						</Button>
+					}
+				/>
+				<Tooltip>
+					<TooltipTrigger
+						render={
+							<Button variant="ghost" size="icon-sm" aria-label="Undo" disabled={!canUndo} onClick={onUndo} />
+						}
+					>
+						<Undo2Icon />
+					</TooltipTrigger>
+					<TooltipContent>Undo (Ctrl+Z)</TooltipContent>
+				</Tooltip>
+				<Tooltip>
+					<TooltipTrigger
+						render={
+							<Button variant="ghost" size="icon-sm" aria-label="Redo" disabled={!canRedo} onClick={onRedo} />
+						}
+					>
+						<Redo2Icon />
+					</TooltipTrigger>
+					<TooltipContent>Redo (Ctrl+Shift+Z)</TooltipContent>
+				</Tooltip>
 				<div className="ml-auto flex gap-1">
-					<Button variant="ghost" size="icon-sm" aria-label="Premium">
-						<GemIcon />
-					</Button>
 					<Button variant="ghost" size="icon-sm" aria-label="Lock">
 						<LockIcon />
 					</Button>
@@ -112,6 +147,7 @@ export function EditorCanvas({
 							pageRef={pageRef}
 							isSelected={state.selectedId === element.id}
 							isEditing={state.editingId === element.id}
+							attributes={attributes}
 							dispatch={dispatch}
 						/>
 					))}

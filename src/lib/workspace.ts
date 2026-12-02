@@ -33,6 +33,8 @@ export const workspaceKeys = {
 	usage: (workspaceId: string) => [...workspaceKeys.all, "usage", workspaceId] as const,
 	onboarding: (workspaceId: string) => [...workspaceKeys.all, "onboarding", workspaceId] as const,
 	dashboard: (workspaceId: string) => [...workspaceKeys.all, "dashboard", workspaceId] as const,
+	/** the activity feed (notification centre), its unread count and review lists */
+	activity: (workspaceId: string) => [...workspaceKeys.all, "activity", workspaceId] as const,
 };
 
 /** Issued and downloaded certificates over the last 12 months (dashboard). */

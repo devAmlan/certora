@@ -1,6 +1,8 @@
 import type { Attribute } from "@/features/design-editor/attributes";
+import type { PaperSize } from "@/features/design-editor/components/editor-canvas";
+import type { Orientation } from "@/shared/design-document";
 
-/** an image the user uploaded this session; object URL until uploads go to the server */
+/** an image to place: an upload (`asset:<uuid>`, served by the API) or built-in artwork */
 export type Upload = { id: string; name: string; url: string; width: number; height: number };
 
 export type PageSize = { width: number; height: number };
@@ -59,7 +61,8 @@ export type TextSpec = Omit<TextElement, "id" | "kind" | "x" | "y" | "rotation">
 };
 
 export type EditorState = {
-	uploads: Upload[];
+	paper: PaperSize;
+	orientation: Orientation;
 	/** attributes the user defined for this design */
 	customAttributes: Attribute[];
 	/** paint order: last is on top */
@@ -75,7 +78,6 @@ export type ElementPatch = Partial<
 >;
 
 export type EditorAction =
-	| { type: "upload"; upload: Upload }
 	| { type: "addAttribute"; attribute: Attribute }
 	| { type: "addImage"; upload: Upload; page: PageSize }
 	| { type: "addText"; specs: readonly TextSpec[]; page: PageSize }
@@ -88,8 +90,17 @@ export type EditorAction =
 	| { type: "reorder"; id: string; direction: "forward" | "backward" }
 	| { type: "setOrder"; ids: readonly string[] }
 	| { type: "toggleLock"; id: string }
-	/** swap in another design's content (e.g. a gallery template); uploads stay available */
-	| { type: "replaceDocument"; elements: readonly EditorElement[]; customAttributes: readonly Attribute[] };
+	| { type: "setPaper"; paper: PaperSize }
+	/** cover the page with an image, locked at the bottom; replaces the current background */
+	| { type: "setBackground"; upload: Upload; page: PageSize }
+	/** swap in another design's content (e.g. a gallery template) */
+	| {
+			type: "replaceDocument";
+			paper: PaperSize;
+			orientation: Orientation;
+			elements: readonly EditorElement[];
+			customAttributes: readonly Attribute[];
+	  };
 
 
 export const LINE_HEIGHT = 1.25;
@@ -153,6 +164,35 @@ function placeImage(upload: Upload, page: PageSize): ImageElement {
 	};
 }
 
+/** the background: a locked image covering the whole page, at the bottom of the layers */
+export function backgroundOf(elements: readonly EditorElement[], page: PageSize): ImageElement | undefined {
+	const bottom = elements[0];
+	return bottom?.kind === "image" &&
+		bottom.isLocked &&
+		bottom.x === 0 &&
+		bottom.y === 0 &&
+		bottom.width === page.width &&
+		bottom.height === page.height
+		? bottom
+		: undefined;
+}
+
+function placeBackground(upload: Upload, page: PageSize): ImageElement {
+	return {
+		id: crypto.randomUUID(),
+		kind: "image",
+		uploadId: upload.id,
+		name: upload.name,
+		src: upload.url,
+		x: 0,
+		y: 0,
+		width: page.width,
+		height: page.height,
+		rotation: 0,
+		isLocked: true,
+	};
+}
+
 function placeText({ offsetY, ...spec }: TextSpec, page: PageSize): TextElement {
 	const lineHeight = spec.fontSize * LINE_HEIGHT;
 	return {
@@ -209,11 +249,8 @@ function patchElement(element: EditorElement, patch: ElementPatch): EditorElemen
 	}
 }
 
-// ponytail: no undo/redo history yet; add a patch/command log here when the editor grows
 export function editorReducer(state: EditorState, action: EditorAction): EditorState {
 	switch (action.type) {
-		case "upload":
-			return { ...state, uploads: [action.upload, ...state.uploads] };
 		case "addAttribute":
 			return state.customAttributes.some((a) => a.placeholder === action.attribute.placeholder)
 				? state
@@ -270,6 +307,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
 			const index = state.elements.findIndex((e) => e.id === action.id);
 			if (index === -1) return state;
 			const to = action.direction === "forward" ? index + 1 : index - 1;
+			if (to < 0 || to >= state.elements.length) return state;
 			return { ...state, elements: move(state.elements, index, to) };
 		}
 		case "setOrder": {
@@ -286,9 +324,18 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
 				elements: state.elements.map((e) => (e.id === action.id ? { ...e, isLocked: !e.isLocked } : e)),
 				editingId: state.editingId === action.id ? null : state.editingId,
 			};
+		case "setPaper":
+			return { ...state, paper: action.paper };
+		case "setBackground": {
+			const element = placeBackground(action.upload, action.page);
+			const rest = backgroundOf(state.elements, action.page) ? state.elements.slice(1) : state.elements;
+			return { ...state, elements: [element, ...rest], selectedId: null, editingId: null };
+		}
 		case "replaceDocument":
 			return {
 				...state,
+				paper: action.paper,
+				orientation: action.orientation,
 				elements: [...action.elements],
 				customAttributes: [...action.customAttributes],
 				selectedId: null,

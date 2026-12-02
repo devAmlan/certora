@@ -2,7 +2,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeftIcon, SearchXIcon } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { z } from "zod";
 import { RouteError } from "@/components/shared/route-error";
 import { Button } from "@/components/ui/button";
@@ -10,14 +9,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DesignEditor } from "@/features/design-editor/components/design-editor";
 import { DesignEditorHeader } from "@/features/design-editor/components/design-editor-header";
 import { NextStepDialog } from "@/features/design-editor/components/next-step-dialog";
-import {
-	type EditorDocument,
-	fromDesignDocument,
-	hasSessionUploads,
-	toDesignDocument,
-} from "@/features/design-editor/design-document";
-import { useUpdateDesign } from "@/features/designs/api/design-mutations";
+import { fromDesignDocument, toDesignDocument } from "@/features/design-editor/design-document";
 import { designDetailQueryOptions } from "@/features/designs/api/design-queries";
+import { DesignAutosaveStatus } from "@/features/designs/components/design-autosave-status";
 import type { Design } from "@/features/designs/schemas";
 import { useSession } from "@/hooks/use-session";
 import { isApiError } from "@/lib/api-client";
@@ -47,9 +41,6 @@ export const Route = createFileRoute("/_app/designs/$designId")({
 // ponytail: no certificate templates exist yet; replace with real data once the API exists
 const hasCertificateTemplates = false;
 
-const UPLOADS_NOT_KEPT =
-	"Images you uploaded are only kept in this browser session until image uploads are supported.";
-
 function EditDesignPage() {
 	const { designId } = Route.useParams();
 	const { activeWorkspace } = useSession();
@@ -62,24 +53,8 @@ function EditDesignPage() {
 function DesignEditorPage({ design, workspaceId }: { design: Design; workspaceId: string }) {
 	const { created } = Route.useSearch();
 	const navigate = Route.useNavigate();
-	const updateDesign = useUpdateDesign(workspaceId, design.id);
 	const [name, setName] = useState(design.name);
 	const [initialDocument] = useState(() => fromDesignDocument(design.document));
-
-	function handleSave(document: EditorDocument) {
-		updateDesign.mutate(
-			{ name: name.trim(), document: toDesignDocument(document) },
-			{
-				onSuccess: () => {
-					toast.success("Design template saved");
-					if (hasSessionUploads(document.elements)) toast.warning(UPLOADS_NOT_KEPT);
-				},
-				onError: (error) => {
-					toast.error(isApiError(error) ? error.message : "Couldn't save the design. Please try again.");
-				},
-			},
-		);
-	}
 
 	return (
 		<>
@@ -90,11 +65,14 @@ function DesignEditorPage({ design, workspaceId }: { design: Design; workspaceId
 						title="Edit Design Template"
 						name={name}
 						onNameChange={setName}
-						saveLabel="Save Changes"
-						savingLabel="Saving…"
-						isSaving={updateDesign.isPending}
-						onSave={() => handleSave(document)}
-					/>
+					>
+						<DesignAutosaveStatus
+							workspaceId={workspaceId}
+							designId={design.id}
+							name={name}
+							document={toDesignDocument(document)}
+						/>
+					</DesignEditorHeader>
 				)}
 			/>
 			<NextStepDialog

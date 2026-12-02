@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CopyIcon, FilePenLineIcon, IdCardIcon, PencilIcon, PlusIcon } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { ItemMenu } from "@/components/shared/item-menu";
 import { ResourceList } from "@/components/shared/resource-list";
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +31,7 @@ import {
 	type TemplateOption,
 } from "@/features/certificate-templates/schemas";
 import { designListQueryOptions } from "@/features/designs";
+import { useCan } from "@/hooks/use-can";
 import { useSession } from "@/hooks/use-session";
 import { isApiError } from "@/lib/api-client";
 
@@ -84,7 +85,7 @@ export function CertificateTemplateList({ search, onSearchChange }: CertificateT
 	const copy = useCopyTemplate(activeWorkspace.id);
 	const deleteTemplate = useDeleteTemplate(activeWorkspace.id);
 	// UI hint only: the server enforces who may delete (owners and admins)
-	const canDelete = activeWorkspace.role === "owner" || activeWorkspace.role === "admin";
+	const canDelete = useCan()("certificateTemplate.delete");
 
 	if (templates.isPending) {
 		return (

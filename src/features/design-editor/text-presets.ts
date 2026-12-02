@@ -96,9 +96,8 @@ export const TEXT_COMBINATIONS: readonly TextCombination[] = [
 	},
 ];
 
-// ponytail: "script" falls back to the system cursive font; self-host a script font before export
 export const FONT_FAMILY_CLASS: Record<TextSpec["fontFamily"], string> = {
 	sans: "font-sans",
 	serif: "font-serif",
-	script: "font-[cursive]",
+	script: "font-script",
 };

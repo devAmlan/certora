@@ -2,7 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { ResourceList } from "@/components/shared/resource-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type TemplateListParams, templateListQueryOptions } from "@/features/certificate-templates";
-import { certificateListQueryOptions } from "@/features/certificates/api/certificate-queries";
+import {
+	certificateAttributesQueryOptions,
+	certificateListQueryOptions,
+} from "@/features/certificates/api/certificate-queries";
 import { CertificateTable } from "@/features/certificates/components/certificate-table";
 import { CertificatesEmptyState } from "@/features/certificates/components/certificates-empty-state";
 import {
@@ -34,9 +37,12 @@ type CertificateListProps = {
 export function CertificateList({ search, onSearchChange }: CertificateListProps) {
 	const { activeWorkspace } = useSession();
 	const resolved = resolveCertificateListSearch(search);
-	const certificates = useQuery(certificateListQueryOptions(activeWorkspace.id, toCertificateListParams(resolved)));
+	const params = toCertificateListParams(resolved);
+	const certificates = useQuery(certificateListQueryOptions(activeWorkspace.id, params));
 	const templates = useQuery(templateListQueryOptions(activeWorkspace.id, TEMPLATE_CHOICES));
 	const templateChoices = templates.data?.data.map((t) => ({ id: t.id, name: t.name })) ?? [];
+	// custom attributes (e.g. College) become filters too
+	const attributes = useQuery(certificateAttributesQueryOptions(activeWorkspace.id)).data?.data ?? [];
 
 	if (certificates.isPending) {
 		return (
@@ -65,19 +71,21 @@ export function CertificateList({ search, onSearchChange }: CertificateListProps
 	return (
 		<ResourceList
 			noun="certificate"
-			filters={certificateFilters(templateChoices)}
+			filters={certificateFilters(templateChoices, attributes)}
 			items={certificates.data.data.map(toIssuedCertificate)}
 			remote={{
 				total: certificates.data.pagination.total,
 				isFetching: certificates.isPlaceholderData,
-				activeFilters: certificateFiltersFromSearch(search, templateChoices),
+				activeFilters: certificateFiltersFromSearch(search, templateChoices, attributes),
 				onActiveFiltersChange: (filters) =>
 					update({
 						templateId: undefined,
 						templateIdNot: undefined,
 						status: undefined,
 						statusNot: undefined,
-						...searchFromCertificateFilters(filters, templateChoices),
+						attribute: undefined,
+						attributeNot: undefined,
+						...searchFromCertificateFilters(filters, templateChoices, attributes),
 					}),
 				sortOptions: SORT_OPTIONS,
 				sort: resolved.sort,
@@ -87,12 +95,15 @@ export function CertificateList({ search, onSearchChange }: CertificateListProps
 				},
 				search: resolved.search ?? "",
 				onSearchChange: (value) => update({ search: value || undefined }),
+				searchPlaceholder: "Search by name, email or certificate ID",
 				page: resolved.page,
 				pageSize: resolved.pageSize,
 				onPageChange: (page) => onSearchChange({ ...search, page }),
 				onPageSizeChange: (pageSize) => update({ pageSize }),
 			}}
-			renderTable={(items) => <CertificateTable certificates={items} />}
+			renderTable={(items) => (
+				<CertificateTable certificates={items} total={certificates.data.pagination.total} params={params} />
+			)}
 			emptyState={<CertificatesEmptyState />}
 		/>
 	);

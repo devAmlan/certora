@@ -9,12 +9,14 @@ import {
 } from "lucide-react";
 import { AnimatePresence, motion, type Variants } from "motion/react";
 import { type ReactNode, useState } from "react";
+import { AnimatedTableRow } from "@/components/shared/animated-table-row";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { ListPagination } from "@/components/shared/list-pagination";
 import { ListSearch } from "@/components/shared/list-search";
 import { ListSortMenu, type SortOption } from "@/components/shared/list-sort-menu";
 import { NoResults } from "@/components/shared/no-results";
 import { type ActiveFilter, type FilterGroup, matchesFilters } from "@/lib/filters";
+import { formatDate } from "@/lib/format-date";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -25,11 +27,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { cn } from "@/lib/utils";
 import type { PageSize } from "@/lib/pagination";
 
-type ResourceItem = { id: string; name: string; createdAt: Date };
+type ResourceItem = { id: string; name: string; createdAt?: Date };
 
 const PAGE_SIZES = ["10", "25", "50", "100"];
-
-const MotionTableRow = motion.create(TableRow);
 
 /** delay between consecutive items entering; capped so a long page still settles quickly */
 const STAGGER_SECONDS = 0.035;
@@ -50,6 +50,10 @@ const itemVariants: Variants = {
 	exit: { opacity: 0, scale: 0.98, transition: { duration: 0.15, ease: "easeIn" } },
 };
 
+/** results swap: the old set fades out quickly, then the new one rises in */
+const RESULTS_EXIT = { duration: 0.12, ease: "easeIn" } as const;
+const RESULTS_ENTER = { duration: 0.22, ease: "easeOut" } as const;
+
 /** remaining cards slide into the gap left by a removed one (position only, no resizing) */
 const LAYOUT_TRANSITION = { layout: { type: "spring", bounce: 0, duration: 0.3 } } as const;
 
@@ -69,6 +73,8 @@ export type RemoteListControls<T> = {
 	onSortChange: (sort: string) => void;
 	search: string;
 	onSearchChange: (search: string) => void;
+	/** what the search matches, when more than the name */
+	searchPlaceholder?: string;
 	page: number;
 	pageSize: PageSize;
 	onPageChange: (page: number) => void;
@@ -126,6 +132,15 @@ export function ResourceList<T extends ResourceItem>({
 		? remote.total === 0 && remote.activeFilters.length === 0 && remote.search === ""
 		: items.length === 0;
 
+	// a new key cross-fades the results: between empty, no results and the list (and card/table
+	// view). Within the list, rows and cards animate one by one, so filtering keeps them mounted.
+	const resultsKey =
+		isUnfilteredEmpty && emptyState
+			? "empty"
+			: visibleItems.length === 0
+				? "no-results"
+				: view;
+
 	return (
 		<div className="min-h-0 flex-1 overflow-y-auto">
 			<div className="flex items-center gap-2 border-b px-6 py-4">
@@ -157,6 +172,7 @@ export function ResourceList<T extends ResourceItem>({
 						<>
 							<ListSearch
 								plural={plural}
+								placeholder={remote.searchPlaceholder}
 								value={remote.search}
 								onSearch={remote.onSearchChange}
 							/>
@@ -188,7 +204,7 @@ export function ResourceList<T extends ResourceItem>({
 							<Button variant="ghost" size="icon-sm" aria-label="Next page" disabled>
 								<ChevronRightIcon />
 							</Button>
-							<Select defaultValue="100">
+							<Select defaultValue="10">
 								<SelectTrigger>
 									<SelectValue />
 								</SelectTrigger>
@@ -225,108 +241,108 @@ export function ResourceList<T extends ResourceItem>({
 				aria-busy={remote?.isFetching}
 				className={cn("transition-opacity", remote?.isFetching && "opacity-60")}
 			>
-				{isUnfilteredEmpty && emptyState ? (
-					emptyState
-				) : visibleItems.length === 0 ? (
-					<NoResults
-						plural={plural}
-						search={remote?.search ?? ""}
-						hasFilters={activeFilters.length > 0}
-						onClearSearch={remote ? () => remote.onSearchChange("") : undefined}
-						onClearFilters={() => setActiveFilters([])}
-					/>
-				) : renderTable ? (
-					renderTable(visibleItems)
-				) : view === "card" ? (
-					// relative: popLayout takes exiting cards out of the grid flow
-					<ul className="relative grid grid-cols-1 gap-6 p-6 lg:grid-cols-2">
-						<AnimatePresence mode="popLayout">
-							{visibleItems.map((item, index) => (
-								<motion.li
-									key={item.id}
-									layout="position"
-									custom={index}
-									variants={itemVariants}
-									initial="hidden"
-									animate="visible"
-									exit="exit"
-									transition={LAYOUT_TRANSITION}
-								>
-									<Card className="group relative h-full gap-5 rounded-2xl p-4 transition-shadow hover:shadow-md sm:flex-row">
-										{/* thumbnail placeholder: preview images come later */}
-										<div className="aspect-[4/3] w-full shrink-0 rounded-xl border bg-muted/40 transition-colors group-hover:bg-muted/60 sm:w-2/5" />
-										<div className="absolute top-3 right-3 z-10 rounded-lg bg-background/90 backdrop-blur">
-											{renderMenu?.(item)}
-										</div>
-										<div className="flex min-w-0 flex-1 flex-col gap-3">
-											<div className="flex flex-col gap-1.5 sm:pr-10">
-												<h2 className="truncate text-lg font-semibold [&>a]:outline-none [&>a]:after:absolute [&>a]:after:inset-0 [&>a]:after:rounded-2xl [&>a]:after:content-[''] [&>a:focus-visible]:after:ring-2 [&>a:focus-visible]:after:ring-ring">
-													{renderNameLink ? renderNameLink(item, item.name) : item.name}
-												</h2>
-												<span className="flex items-center gap-2 text-sm text-muted-foreground">
-													<CalendarIcon className="size-4" /> Created {item.createdAt.toLocaleDateString("de-DE")}
-												</span>
-											</div>
-											{renderDetails && (
-												<div className="relative z-10 flex flex-col gap-3">{renderDetails(item)}</div>
-											)}
-											{renderActions && (
-												<div className="relative z-10 mt-auto flex flex-wrap gap-2 border-t pt-3">
-													{renderActions(item)}
+				<AnimatePresence mode="wait" initial={false}>
+					<motion.div
+						key={resultsKey}
+						initial={{ opacity: 0, y: 8 }}
+						animate={{ opacity: 1, y: 0, transition: RESULTS_ENTER }}
+						exit={{ opacity: 0, transition: RESULTS_EXIT }}
+					>
+						{isUnfilteredEmpty && emptyState ? (
+							emptyState
+						) : visibleItems.length === 0 ? (
+							<NoResults
+								plural={plural}
+								search={remote?.search ?? ""}
+								hasFilters={activeFilters.length > 0}
+								onClearSearch={remote ? () => remote.onSearchChange("") : undefined}
+								onClearFilters={() => setActiveFilters([])}
+							/>
+						) : renderTable ? (
+							renderTable(visibleItems)
+						) : view === "card" ? (
+							// relative: popLayout takes exiting cards out of the grid flow
+							<ul className="relative grid grid-cols-1 gap-6 p-6 lg:grid-cols-2">
+								<AnimatePresence mode="popLayout">
+									{visibleItems.map((item, index) => (
+										<motion.li
+											key={item.id}
+											layout="position"
+											custom={index}
+											variants={itemVariants}
+											initial="hidden"
+											animate="visible"
+											exit="exit"
+											transition={LAYOUT_TRANSITION}
+										>
+											<Card className="group relative h-full gap-5 rounded-2xl p-4 transition-shadow hover:shadow-md sm:flex-row">
+												{/* thumbnail placeholder: preview images come later */}
+												<div className="aspect-[4/3] w-full shrink-0 rounded-xl border bg-muted/40 transition-colors group-hover:bg-muted/60 sm:w-2/5" />
+												<div className="absolute top-3 right-3 z-10 rounded-lg bg-background/90 backdrop-blur">
+													{renderMenu?.(item)}
 												</div>
-											)}
-										</div>
-									</Card>
-								</motion.li>
-							))}
-						</AnimatePresence>
-					</ul>
-				) : (
-					<div className="p-6">
-						<Card className="py-0">
-							<Table>
-								<TableHeader>
-									<TableRow>
-										<TableHead className="px-6">Name</TableHead>
-										{columns.map((c) => (
-											<TableHead key={c.header}>{c.header}</TableHead>
-										))}
-										<TableHead>Created</TableHead>
-										<TableHead className="px-6 text-right">Actions</TableHead>
-									</TableRow>
-								</TableHeader>
-								<TableBody>
-									<AnimatePresence>
-										{visibleItems.map((item, index) => (
-											<MotionTableRow
-												key={item.id}
-												custom={index}
-												variants={itemVariants}
-												initial="hidden"
-												animate="visible"
-												exit="exit"
-											>
-												<TableCell className="px-6 font-medium">
-													{renderNameLink ? renderNameLink(item, item.name) : item.name}
-												</TableCell>
-												{columns.map((c) => (
-													<TableCell key={c.header}>{c.cell(item)}</TableCell>
-												))}
-												<TableCell>{item.createdAt.toLocaleDateString("de-DE")}</TableCell>
-												<TableCell className="px-6">
-													<div className="flex justify-end gap-2">
-														{renderActions?.(item)}
-														{renderMenu?.(item)}
+												<div className="flex min-w-0 flex-1 flex-col gap-3">
+													<div className="flex flex-col gap-1.5 sm:pr-10">
+														<h2 className="truncate text-lg font-semibold [&>a]:outline-none [&>a]:after:absolute [&>a]:after:inset-0 [&>a]:after:rounded-2xl [&>a]:after:content-[''] [&>a:focus-visible]:after:ring-2 [&>a:focus-visible]:after:ring-ring">
+															{renderNameLink ? renderNameLink(item, item.name) : item.name}
+														</h2>
+														<span className="flex items-center gap-2 text-sm text-muted-foreground">
+															<CalendarIcon className="size-4" /> Created {formatDate(item.createdAt)}
+														</span>
 													</div>
-												</TableCell>
-											</MotionTableRow>
-										))}
-									</AnimatePresence>
-								</TableBody>
-							</Table>
-						</Card>
-					</div>
-				)}
+													{renderDetails && (
+														<div className="relative z-10 flex flex-col gap-3">{renderDetails(item)}</div>
+													)}
+													{renderActions && (
+														<div className="relative z-10 mt-auto flex flex-wrap gap-2 border-t pt-3">
+															{renderActions(item)}
+														</div>
+													)}
+												</div>
+											</Card>
+										</motion.li>
+									))}
+								</AnimatePresence>
+							</ul>
+						) : (
+							<div className="p-6">
+								<Card className="py-0">
+									<Table>
+										<TableHeader>
+											<TableRow>
+												<TableHead className="px-6">Name</TableHead>
+												{columns.map((c) => (
+													<TableHead key={c.header}>{c.header}</TableHead>
+												))}
+												<TableHead>Created</TableHead>
+												<TableHead className="px-6 text-right">Actions</TableHead>
+											</TableRow>
+										</TableHeader>
+										<TableBody>
+											{visibleItems.map((item, index) => (
+													<AnimatedTableRow key={item.id} index={index}>
+														<TableCell className="px-6 font-medium">
+															{renderNameLink ? renderNameLink(item, item.name) : item.name}
+														</TableCell>
+														{columns.map((c) => (
+															<TableCell key={c.header}>{c.cell(item)}</TableCell>
+														))}
+														<TableCell>{formatDate(item.createdAt)}</TableCell>
+														<TableCell className="px-6">
+															<div className="flex justify-end gap-2">
+																{renderActions?.(item)}
+																{renderMenu?.(item)}
+															</div>
+														</TableCell>
+													</AnimatedTableRow>
+												))}
+										</TableBody>
+									</Table>
+								</Card>
+							</div>
+						)}
+					</motion.div>
+				</AnimatePresence>
 			</div>
 		</div>
 	);

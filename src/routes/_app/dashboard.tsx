@@ -5,14 +5,19 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { certificateListQueryOptions, RecentCertificateTable, toIssuedCertificate } from "@/features/certificates";
+import {
+	type CertificateListParams,
+	certificateListQueryOptions,
+	RecentCertificateTable,
+	toIssuedCertificate,
+} from "@/features/certificates";
 import { DashboardEmptyState } from "@/features/dashboard/components/dashboard-empty-state";
 import { useSession } from "@/hooks/use-session";
 
 export const Route = createFileRoute("/_app/dashboard")({ component: DashboardPage });
 
-/** the 10 newest certificates */
-const RECENT_PARAMS = { limit: 10, offset: 0, sort: "-createdAt" } as const;
+/** the 10 newest certificates (drafts are listed in All Certificates only) */
+const RECENT_PARAMS = { limit: 10, offset: 0, sort: "-createdAt", statusNot: ["draft"] } satisfies CertificateListParams;
 
 function DashboardPage() {
 	const { activeWorkspace } = useSession();
@@ -47,14 +52,9 @@ function DashboardPage() {
 				<SidebarTrigger />
 				<Separator orientation="vertical" className="h-4" />
 				<span className="font-medium">Dashboard</span>
-				<div className="ml-auto flex items-center overflow-hidden rounded-md border text-sm">
-					<span className="bg-muted px-3 py-1.5 text-muted-foreground">
-						Starter Plan (Free) 250 certificates / yr.
-					</span>
-					<button type="button" className="px-3 py-1.5 font-medium">
-						Upgrade
-					</button>
-				</div>
+				<span className="ml-auto rounded-md border bg-muted px-3 py-1.5 text-sm text-muted-foreground">
+					Starter Plan (Free) 250 certificates / yr.
+				</span>
 			</header>
 			<div className="flex-1 overflow-y-auto">
 				<DashboardEmptyState recentCertificatesTable={recentTable} />

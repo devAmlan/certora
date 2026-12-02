@@ -1,18 +1,13 @@
-import { CalendarIcon, InfoIcon, type LucideIcon, MailIcon, TypeIcon } from "lucide-react";
+import { InfoIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
 	ATTRIBUTE_GROUPS,
+	ATTRIBUTE_TYPE_ICON,
 	type Attribute,
 	BUILT_IN_ATTRIBUTES,
 } from "@/features/design-editor/attributes";
 import { AddCustomAttributeDialog } from "@/features/design-editor/components/add-custom-attribute-dialog";
-
-const TYPE_ICON: Record<Attribute["type"], LucideIcon> = {
-	text: TypeIcon,
-	date: CalendarIcon,
-	email: MailIcon,
-};
 
 type AttributesPanelProps = {
 	customAttributes: readonly Attribute[];
@@ -43,7 +38,7 @@ export function AttributesPanel({ customAttributes, onUse, onCreate }: Attribute
 								<p className="text-sm text-muted-foreground">No custom attributes yet.</p>
 							)}
 							{inGroup.map((attribute) => {
-								const Icon = TYPE_ICON[attribute.type];
+								const Icon = ATTRIBUTE_TYPE_ICON[attribute.type];
 								return (
 									<div key={attribute.placeholder} className="flex items-center gap-2 py-1">
 										<Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />

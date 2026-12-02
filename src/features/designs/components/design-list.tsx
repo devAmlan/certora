@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { CopyIcon, EyeIcon, LockIcon, LockOpenIcon, PencilIcon } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { CertificateLightbox } from "@/components/shared/certificate-lightbox";
 import { ItemMenu } from "@/components/shared/item-menu";
 import { LoadingButton } from "@/components/shared/loading-button";
@@ -33,6 +33,7 @@ import {
 	type DesignListSearch,
 	type DesignSummary,
 } from "@/features/designs/schemas";
+import { useCan } from "@/hooks/use-can";
 import { useSession } from "@/hooks/use-session";
 import { isApiError } from "@/lib/api-client";
 import type { DesignPage } from "@/shared/design-document";
@@ -78,7 +79,7 @@ export function DesignList({ search, onSearchChange }: DesignListProps) {
 	const duplicate = useDuplicateDesign(activeWorkspace.id);
 	const deleteDesign = useDeleteDesign(activeWorkspace.id);
 	// UI hint only: the server enforces who may delete (owners and admins)
-	const canDelete = activeWorkspace.role === "owner" || activeWorkspace.role === "admin";
+	const canDelete = useCan()("design.delete");
 
 	if (designs.isPending) {
 		return (

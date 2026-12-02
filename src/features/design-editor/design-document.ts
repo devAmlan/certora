@@ -3,6 +3,7 @@ import type { PaperSize } from "@/features/design-editor/components/editor-canva
 import type { EditorElement, PageSize } from "@/features/design-editor/editor-store";
 import { ELEMENT_CATEGORIES, elementAsUpload } from "@/features/design-editor/element-catalog";
 import { svgDataUrl, svgDocument } from "@/features/design-editor/svg";
+import { assetFileUrl } from "@/features/design-editor/api/asset-queries";
 import { builtinAssetUrl } from "@/lib/assets";
 import type {
 	DesignCustomAttribute,
@@ -74,6 +75,9 @@ function editorAssetId(assetId: string): string {
 }
 
 function resolveImageSource(assetId: string): string | undefined {
+	// images uploaded to the workspace (`asset:<uuid>`)
+	const uploaded = assetFileUrl(assetId);
+	if (uploaded) return uploaded;
 	const id = editorAssetId(LEGACY_ASSET_IDS.get(assetId) ?? assetId);
 	// catalog artwork draws from the bundled copy (identical to the uploaded one)
 	return CATALOG_IMAGE_SOURCES.get(id) ?? builtinAssetUrl(id);
@@ -87,14 +91,6 @@ const MISSING_IMAGE_SRC = svgDataUrl(
 		`<rect width="200" height="120" fill="#f4f4f5" stroke="#a1a1aa" stroke-width="2" stroke-dasharray="6 4"/><text x="100" y="64" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#71717a">Image unavailable</text>`,
 	),
 );
-
-/**
- * True when the design contains images uploaded in this browser session. Until uploads are
- * stored on the server they can't be loaded again after a reload.
- */
-export function hasSessionUploads(elements: readonly EditorElement[]): boolean {
-	return elements.some((e) => e.kind === "image" && resolveImageSource(e.uploadId) === undefined);
-}
 
 function toDocumentElement(element: EditorElement): DesignElement {
 	const base = {

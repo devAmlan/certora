@@ -17,10 +17,14 @@ export const workspaceSchema = z.object({
 	supportEmail: z.string().nullable(),
 });
 
+/** what the caller may do in the active workspace, keyed "resource.action"; see `@/lib/permissions` */
+export const sessionPermissionsSchema = z.record(z.string(), z.boolean());
+
 export const sessionSchema = z.object({
 	user: userSchema,
 	workspaces: z.array(workspaceSchema),
 	activeWorkspaceId: z.string(),
+	permissions: sessionPermissionsSchema,
 });
 
 export type User = z.infer<typeof userSchema>;
